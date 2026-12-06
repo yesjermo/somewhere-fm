@@ -1,0 +1,46 @@
+# Full local stack: Postgres + pgvector, Redis, API, web.
+# Not exercised on the development machine (Docker wasn't installed there); the services
+# themselves were tested natively. See docs/PROGRESS.md.
+# The database password below is a throwaway default for a local container only.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: somewhere
+      POSTGRES_PASSWORD: somewhere
+      POSTGRES_DB: somewhere_fm
+    ports: ["5432:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U somewhere -d somewhere_fm"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://somewhere:somewhere@db:5432/somewhere_fm
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:3000
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    ports: ["8000:8000"]
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+volumes:
+  db-data:

@@ -1,0 +1,72 @@
+/* somewhere.fm design tokens. Every colour, size and duration in the app reads from here. */
+:root {
+  --bg: #f8f8f4;
+  --surface: #ffffff;
+  --paper: rgba(255, 255, 255, 0.82);
+  --text: #222222;
+  --text-2: #656565;
+  --border: #e4e4de;
+  --node-blue: #60b5ed;
+  --node-green: #71d596;
+  --node-yellow: #dfe954;
+  --node-purple: #b878ef;
+  --node-pink: #ff91bb;
+  --node-orange: #ff995c;
+  --connection: #7954ec;
+  --midnight-bg: #111218;
+  --midnight-text: #f2f2ee;
+  --midnight-border: #2a2c38;
+
+  --font-sans: "Helvetica Neue", var(--font-geist), Arial, "Noto Sans JP", "Noto Sans TC", "Noto Sans KR", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --fs-hero: 56px;
+  --fs-page: 32px;
+  --fs-profile: 22px;
+  --fs-body: 16px;
+  --fs-nav: 14px;
+  --fs-label: 12px;
+  --fs-meta: 12px;
+  --tracking: -0.01em;
+  --tracking-tight: -0.03em;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-soft: 0 1px 2px rgba(34, 34, 34, 0.04), 0 8px 24px rgba(34, 34, 34, 0.05);
+  --touch: 44px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-hover: 180ms;
+  --dur-select: 450ms;
+  --dur-line: 600ms;
+  --dur-panel: 250ms;
+  --dur-page: 700ms;
+  --dur-reveal: 1500ms;
+  --dur-postcard: 500ms;
+  --dur-midnight: 800ms;
+  --dur-press: 120ms;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 36px;
+    --fs-page: 26px;
+    --fs-profile: 19px;
+    --fs-body: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-select: 0ms;
+    --dur-line: 0ms;
+    --dur-panel: 0ms;
+    --dur-page: 0ms;
+    --dur-reveal: 0ms;
+    --dur-postcard: 0ms;
+    --dur-midnight: 0ms;
+    --dur-press: 0ms;
+  }
+}

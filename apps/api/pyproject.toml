@@ -1,0 +1,31 @@
+[project]
+name = "somewhere-api"
+version = "0.1.0"
+description = "Somewhere.fm FastAPI backend"
+requires-python = ">=3.12"
+dependencies = [
+  "resonance",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "pydantic>=2.7",
+  "python-multipart>=0.0.9",
+  "redis>=5.0",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["somewhere_api"]
+
+[tool.uv.sources]
+resonance = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

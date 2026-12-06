@@ -1,0 +1,90 @@
+# Somewhere.fm
+
+*Someone, somewhere, listens like you.*
+
+Somewhere.fm is a music social discovery app. It finds the people whose listening looks like yours, explains why with plain numbers, and gives you slow, low-pressure ways to say hello. The matching engine is called **Resonance**.
+
+Two features carry the product:
+
+- **Parallel Lives** pairs you with a daily stranger whose listening history runs alongside yours. You get a side-by-side timeline, the rare artists you share, and the months you found the same music.
+- **Midnight Radio** shows who is listening right now. Check in with what's playing and see live listeners near your mood.
+
+Everything else supports those two: Music DNA (fingerprint, listening clock, evolution, posters), postcards, campus circles, the archive, and an explorer that shows the maths.
+
+> **Status: local prototype.** Every person in the network is synthetic. Music provider sign-in, campus verification and contact exchange are not built. See [docs/PROGRESS.md](docs/PROGRESS.md) for what works and what doesn't.
+
+## Layout
+
+```
+apps/api                FastAPI service (somewhere_api)
+apps/web                Next.js 16 app
+packages/resonance      matching engine (pure Python, no web dependencies)
+packages/design-system  CSS tokens
+packages/shared-types   TypeScript API types
+migrations              Alembic
+scripts                 synthetic world generator
+experiments             benchmark harness and results
+docs                    product, architecture, engine, roadmap, progress
+infrastructure          Dockerfiles
+```
+
+## Run it
+
+You need Python 3.12 with [uv](https://docs.astral.sh/uv/) and Node 22.
+
+```bash
+uv sync --all-packages
+```
+
+```bash
+uv run python scripts/generate_synthetic.py
+```
+
+```bash
+uv run --directory apps/api uvicorn somewhere_api.main:app --port 8000
+```
+
+In a second terminal:
+
+```bash
+npm --prefix apps/web install
+```
+
+```bash
+npm --prefix apps/web run dev
+```
+
+Open http://localhost:3000. You start out browsing as a prepared demo listener. Press **find my twin** to go through onboarding and get your own matches.
+
+The API uses SQLite at `apps/api/somewhere.db` unless `DATABASE_URL` is set. For Postgres, install the driver with `uv sync --all-packages --all-extras` and run `uv run alembic upgrade head`. All variables are listed in [.env.example](.env.example).
+
+`docker compose up` describes the full stack (Postgres with pgvector, Redis, API, web), but it hasn't been run yet. Docker wasn't available on the development machine.
+
+## Test
+
+```bash
+uv run pytest -q packages/resonance/tests apps/api/tests
+```
+
+```bash
+npm --prefix apps/web test
+```
+
+```bash
+npm --prefix apps/web run test:e2e
+```
+
+The end-to-end tests expect both servers to be running. Set `BASE_URL` if the web app isn't on port 3000.
+
+```bash
+uv run python experiments/benchmark.py
+```
+
+The benchmark writes `experiments/results/benchmark.json`. [docs/BENCHMARKS.md](docs/BENCHMARKS.md) explains the results.
+
+## Ground rules
+
+- Somewhere.fm doesn't scrape, download, redistribute or synchronise audio. It only works with listening metadata the user supplies.
+- Screenshot imports are read in the browser, and the image never leaves it.
+- Integrations that don't exist are shown as unavailable, not faked.
+- Matching weights live in a versioned file (`packages/resonance/config/weights.v1.json`) and are experimental.

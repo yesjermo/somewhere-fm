@@ -1,0 +1,12 @@
+{
+  "version": "weights.v1",
+  "note": "Experimental starting weights. Not validated against outcomes. Change via pull request and bump version.",
+  "parallel": { "artist": 0.25, "rare": 0.20, "history": 0.20, "habits": 0.15, "genre": 0.10, "prefs": 0.10 },
+  "midnight": { "track": 0.35, "artist": 0.20, "genre": 0.15, "mood": 0.10, "rare": 0.10, "history": 0.10 },
+  "half_life_days": { "recent": 30, "medium": 180, "long": 730 },
+  "rarity": { "min_population": 3, "idf_cap": 6.0 },
+  "dtw": { "window": 3, "min_months": 3 },
+  "retrieval": { "candidate_pool": 80, "graph_pool": 30 },
+  "mmr_lambda": 0.75,
+  "min_coverage": 0.5
+}

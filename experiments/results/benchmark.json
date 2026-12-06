@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-12-05T22:13:11",
+  "machine": "Darwin arm64, python 3.12.14",
+  "world": {
+    "users": 1086,
+    "seed": 20261201,
+    "reference_now": "2026-12-01T00:00:00+00:00"
+  },
+  "model": "weights.v1",
+  "twin_recovery": {
+    "random": {
+      "queries": 48,
+      "hit@1": 0.0,
+      "hit@10": 0.0,
+      "mrr@50": 0.001
+    },
+    "popularity": {
+      "queries": 48,
+      "hit@1": 0.021,
+      "hit@10": 0.062,
+      "mrr@50": 0.038
+    },
+    "tfidf_artist_cosine": {
+      "queries": 48,
+      "hit@1": 1.0,
+      "hit@10": 1.0,
+      "mrr@50": 1.0
+    },
+    "svd_32": {
+      "queries": 48,
+      "hit@1": 1.0,
+      "hit@10": 1.0,
+      "mrr@50": 1.0
+    },
+    "resonance_no_graph": {
+      "queries": 48,
+      "hit@1": 0.875,
+      "hit@10": 1.0,
+      "mrr@50": 0.911
+    },
+    "resonance_no_mmr": {
+      "queries": 48,
+      "hit@1": 0.875,
+      "hit@10": 0.979,
+      "mrr@50": 0.911
+    },
+    "resonance": {
+      "queries": 48,
+      "hit@1": 0.875,
+      "hit@10": 1.0,
+      "mrr@50": 0.911
+    }
+  },
+  "twin_queries_skipped": 2,
+  "rare_trio": {
+    "tfidf_artist_cosine": {
+      "members": 3,
+      "recall@10": 0.0
+    },
+    "svd_32": {
+      "members": 3,
+      "recall@10": 0.0
+    },
+    "resonance": {
+      "members": 3,
+      "recall@10": 0.0
+    }
+  },
+  "cold_start": {
+    "users": 60,
+    "served_share": 1.0,
+    "mean_coverage": 0.8
+  },
+  "beyond_accuracy": {
+    "popularity": {
+      "catalogue_coverage": 0.01,
+      "exposure_gini": 0.991
+    },
+    "tfidf_artist_cosine": {
+      "catalogue_coverage": 0.584,
+      "exposure_gini": 0.639
+    },
+    "resonance_no_mmr": {
+      "catalogue_coverage": 0.608,
+      "exposure_gini": 0.595
+    },
+    "resonance": {
+      "catalogue_coverage": 0.67,
+      "exposure_gini": 0.538
+    }
+  },
+  "latency": {
+    "calls": 100,
+    "p50_ms": 190.7,
+    "p95_ms": 262.4,
+    "engine_build_s": 2.07
+  }
+}
