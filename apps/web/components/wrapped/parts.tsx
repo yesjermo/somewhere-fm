@@ -6,6 +6,7 @@ import type { WrappedCardPayload, WrappedHalf, WrappedMatchItem } from "@shared/
 import { Compose } from "@/components/postcards/Compose";
 import { Dot, ErrorNote, SimTag } from "@/components/shell/ui";
 import { api } from "@/lib/api";
+import { parseWrappedTwin, type TwinCardGuess } from "@/lib/ocr";
 
 export const SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -89,6 +90,10 @@ export function CardForm({ initial, suggested, onSaved, onCancel }: { initial: W
   };
   return (
     <form aria-label="your wrapped twin card" onSubmit={(e) => { e.preventDefault(); save(); }} className="space-y-4">
+      <TwinCardReader onApply={(g) => {
+        const d = toDraft(g);
+        setClues((c) => ({ ...c, ...Object.fromEntries(Object.entries(d).filter(([, v]) => v !== "")) }));
+      }} />
       <div className="grid md:grid-cols-2 gap-4">
         <HalfFields legend="what your twin card said" hint="copy whatever your wrapped showed about your twin. two things or more." value={clues} onChange={setClues} />
         <HalfFields legend="about you" hint="what their card would say about you, so they can find you too. use the age on your account." value={facts} onChange={setFacts} />
@@ -106,6 +111,77 @@ export function CardForm({ initial, suggested, onSaved, onCancel }: { initial: W
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>cancel</button>}
       </div>
     </form>
+  );
+}
+
+// ------------------------------------------------------------------ screenshot
+
+const GUESS_FIELDS: (keyof TwinCardGuess)[] = ["city", "country", "age", "zodiac", "joined", "artists", "genre"];
+
+function guessText(k: keyof TwinCardGuess, v: TwinCardGuess[keyof TwinCardGuess]) {
+  if (k === "joined") return joinedLabel(v as string);
+  return Array.isArray(v) ? v.join(", ") : String(v);
+}
+
+/** Reads a screenshot of the twin card in the browser (tesseract.js). The image never leaves the device. */
+export function TwinCardReader({ onApply }: { onApply: (g: TwinCardGuess) => void }) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [guess, setGuess] = useState<TwinCardGuess | null>(null);
+  const [picked, setPicked] = useState<Set<keyof TwinCardGuess>>(new Set());
+  const [err, setErr] = useState<unknown>(null);
+
+  const read = async (f: File) => {
+    setErr(null);
+    setGuess(null);
+    setStatus("loading the text reader…");
+    try {
+      const { createWorker } = await import("tesseract.js");
+      const worker = await createWorker("eng", 1, { logger: (m: { status: string; progress: number }) => setStatus(`${m.status} ${Math.round(m.progress * 100)}%`) });
+      const { data } = await worker.recognize(f);
+      await worker.terminate();
+      const g = parseWrappedTwin(data.text);
+      const keys = GUESS_FIELDS.filter((k) => g[k] !== undefined);
+      setGuess(g);
+      setPicked(new Set(keys));
+      setStatus(keys.length ? null : "couldn't read any twin details in that image. try a sharper crop of the card, or type them in.");
+    } catch (e) {
+      setErr(e);
+      setStatus(null);
+    }
+  };
+
+  const keys = guess ? GUESS_FIELDS.filter((k) => guess[k] !== undefined) : [];
+  return (
+    <div className="paper p-5">
+      <p className="text-[16px] font-medium">read it from a screenshot</p>
+      <p className="muted text-[13px] mt-1">pick a screenshot of your twin card. the text is read in your browser; the image is never uploaded or kept. check every field: we&apos;re guessing at the layout.</p>
+      <label className="btn btn-ghost mt-3 inline-flex cursor-pointer">
+        choose screenshot
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) read(f); e.target.value = ""; }} />
+      </label>
+      {status && <p className="meta mt-2" role="status">{status}</p>}
+      <ErrorNote error={err} />
+      {guess && keys.length > 0 && (
+        <fieldset className="mt-3">
+          <legend className="meta mb-1">what we read</legend>
+          <ul className="space-y-1 text-[14px]">
+            {keys.map((k) => (
+              <li key={k}>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" className="accent-[var(--connection)]" checked={picked.has(k)}
+                    onChange={() => setPicked((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; })} />
+                  <span className="meta w-16">{FIELD_LABEL[k]}</span> {guessText(k, guess[k])}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn btn-dark mt-3" disabled={!picked.size}
+            onClick={() => { onApply(Object.fromEntries([...picked].map((k) => [k, guess[k]])) as TwinCardGuess); setGuess(null); setStatus("filled in. check the fields below."); }}>
+            fill in {picked.size} {picked.size === 1 ? "field" : "fields"}
+          </button>
+        </fieldset>
+      )}
+    </div>
   );
 }
 

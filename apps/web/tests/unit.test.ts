@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REVEAL_MESSAGES } from "@/components/matching/MatchReveal";
 import { preferredDistance } from "@/lib/network/engine";
 import { hash01, hourLabel, label, monthShort, pct, place } from "@/lib/format";
-import { parseOcrLines } from "@/lib/ocr";
+import { parseOcrLines, parseWrappedTwin } from "@/lib/ocr";
 import { describe as describeHalf, joinedLabel } from "@/components/wrapped/parts";
 
 describe("preferredDistance", () => {
@@ -85,5 +85,25 @@ describe("wrapped card text", () => {
     expect(describeHalf({ city: "helsinki", country: "finland", age: 24, zodiac: "gemini", joined: "2019-03", artists: ["a", "b"] })).toBe("helsinki · 24 · gemini · joined mar 2019 · a, b");
     expect(describeHalf({ country: "finland" }, false)).toBe("finland");
     expect(describeHalf({})).toBe("nothing yet");
+  });
+});
+
+describe("parseWrappedTwin", () => {
+  it("reads a labelled card", () => {
+    const g = parseWrappedTwin("Your Wrapped Twin\nFrom Helsinki, Finland\n24 years old\nGemini\nJoined October 2018\nTop artists\n1. Tiffany Day\n2. 2hollis\n3. Charli xcx\nTop genre: hyperpop");
+    expect(g).toEqual({ city: "Helsinki", country: "Finland", age: 24, zodiac: "gemini", joined: "2018-10", artists: ["tiffany day", "2hollis", "charli xcx"], genre: "hyperpop" });
+  });
+  it("reads a comment-style line", () => {
+    const g = parseWrappedTwin("my twin is from Oklahoma City, 26, Capricorn, joined in 2018");
+    expect(g.city).toBe("Oklahoma City");
+    expect(g.age).toBe(26);
+    expect(g.zodiac).toBe("capricorn");
+    expect(g.joined).toBe("2018");
+  });
+  it("doesn't take a star sign for a country", () => {
+    expect(parseWrappedTwin("from Aachen, Capricorn")).toEqual({ city: "Aachen", zodiac: "capricorn" });
+  });
+  it("returns nothing for unrelated text", () => {
+    expect(parseWrappedTwin("12:04\nRecently played\nsettings")).toEqual({});
   });
 });

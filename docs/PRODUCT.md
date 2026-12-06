@@ -25,7 +25,7 @@ People 18 and over who care about music more than the average app assumes. They'
 | Connection page | Score, component bars and weights, directional fit, dual timeline, discovery coincidences, same-moment test, six degrees | built |
 | Midnight Radio | Live check-in (track, mood, mode), live map on a dark theme, matches refreshed by WebSocket and polling | built |
 | Music DNA | Fingerprint, listening clock, evolution, constellation, metrics; posters at 1080×1920, 1080×1350 and 1080×1080; time capsules | built |
-| Wrapped twin finder | Post what your Wrapped twin card said and what it would say about you; matches in both directions (mutual, could be yours, looking for you); public board with search; postcard or compare from a match; 1080×1920 story poster | built (the board is seeded with simulated cards) |
+| Wrapped twin finder | Post what your Wrapped twin card said and what it would say about you; matches in both directions (mutual, could be yours, looking for you); public board with search; postcard or compare from a match; 1080×1920 story poster; fill the twin side from a screenshot, read in the browser and confirmed field by field | built (the board is seeded with simulated cards) |
 | Postcards | Compose with prompt, artist, link and stamp; inbox, sent and drafts; accept, decline and reply | built (no contact exchange) |
 | Campus | Community circles and members | built, shown as **unverified** |
 | Archive | Saved connections and past postcards | built |

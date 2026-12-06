@@ -10,7 +10,7 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 
 ### Verified
 - **Python.** 53 tests pass (`uv run pytest -q packages/resonance/tests apps/api/tests`).
-- **Web unit tests.** 13 vitest tests pass.
+- **Web unit tests.** 17 vitest tests pass.
 - **Web end to end.** 10 Playwright tests pass: 5 specs on desktop and on Pixel 7, against the dev servers.
 - **Static checks.** `tsc --noEmit` and ESLint are clean.
 - **Browser checks, desktop and mobile:**
@@ -34,7 +34,8 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 - Engine `resonance/wrapped.py`, table `wrapped_cards` with migration `9b56721868a0` (up and down checked on SQLite), routes under `/api/v1/wrapped`, page `/wrapped`, and nav entries on desktop and mobile.
 - The board starts with 156 simulated cards: reciprocal, one-way, and twins who never posted. The demo listener's card points at mei, and mei's points back.
 - Tests: 6 engine and 2 API tests, 2 unit tests, and 1 e2e spec on desktop and mobile. Posting, matching and the poster were checked in the browser at desktop and 375px width.
-- Not done: reading the card from a screenshot, and any check against real Wrapped cards.
+- Screenshot reading: `parseWrappedTwin` in `apps/web/lib/ocr.ts` turns tesseract.js text into suggested fields, matched by label ("joined", "top artists", "top genre") or by shape ("27 years old", "March 2017"). Each field is ticked or unticked before it fills the form, and the image stays in the browser. 4 unit tests; checked in the browser with a made-up card drawn on a canvas, where all 7 fields were read correctly.
+- Not done: checking against real Wrapped twin screenshots. The real card layout is unknown, so the parser may miss fields on it.
 
 ## Known issues
 - No method recovers the rare trio (recall@10 = 0).

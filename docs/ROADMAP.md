@@ -28,7 +28,7 @@ An implementation checklist. `[x]` means done and verified locally; `[ ]` means 
 - [x] Postcards, archive, campus (unverified), explorer, profile, settings, about, demo
 - [x] CSV/JSON import and in-browser screenshot OCR
 - [x] Wrapped twin finder (both-direction card matching, board, story poster)
-- [ ] Read the wrapped twin card from a screenshot (OCR) instead of typing it
+- [x] Read the wrapped twin card from a screenshot (in-browser OCR, reviewed before use)
 - [ ] Contact handle exchange after an accepted postcard
 - [ ] Campus verification by email domain
 - [ ] Concert buddy
