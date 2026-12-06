@@ -7,7 +7,7 @@ Read this before changing anything. It applies to people and coding agents alike
 - `packages/resonance` is the engine. It's pure Python and must stay importable without FastAPI or a database. Formulas are documented in [docs/RESONANCE.md](docs/RESONANCE.md).
 - `apps/api` is FastAPI in layers: `routes/` → `services/` → `models/`, with schemas in `schemas/api.py`. The engine is loaded once, in `services/engine.py`.
 - `apps/web` is Next.js 16 with the App Router. Pages live in `app/`, shared pieces in `components/`, and client state in `stores/` (zustand). This Next.js version differs from older ones, so read [apps/web/AGENTS.md](apps/web/AGENTS.md) first.
-- Brand: the logo masters are in `packages/design-system/brand/` and the usage rules in [docs/BRAND.md](docs/BRAND.md). Regenerate the icons with `npm --prefix apps/web run brand:icons`.
+- Brand: the logo artwork is data in `apps/web/lib/brand.ts`, and `npm --prefix apps/web run brand:icons` generates the masters in `packages/design-system/brand/` and every icon from it. Usage rules are in [docs/BRAND.md](docs/BRAND.md).
 - `migrations/` holds Alembic migrations. Every schema change ships with one, and its downgrade must work.
 
 ## Commands

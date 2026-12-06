@@ -278,7 +278,7 @@ export function drawWrappedPoster(canvas: HTMLCanvasElement, card: WrappedCardPa
   const pad = 90 * s;
   ctx.fillStyle = "#F8F8F4";
   ctx.fillRect(0, 0, w, h);
-  drawLockup(ctx, pad, pad + 30 * s, 40 * s, font);
+  drawLockup(ctx, pad, pad + 30 * s, 40 * s);
   ctx.fillStyle = "#7954EC";
   ctx.font = `500 ${118 * s}px ${font}`;
   ["looking for", "my wrapped", "twin"].forEach((line, i) => ctx.fillText(line, pad, 430 * s + i * 130 * s));

@@ -38,7 +38,7 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 - Not done: checking against real Wrapped twin screenshots. The real card layout is unknown, so the parser may miss fields on it.
 
 ### Logo (2026-12-06)
-- New mark (an s made of one violet line between two listener dots) and a wordmark whose period is a violet dot. Used in the header and on the DNA and wrapped posters. It also covers the favicon (svg and ico), Apple icon, PWA manifest icons and a social preview image, all generated from the masters by `brand:icons`. See [BRAND.md](BRAND.md).
+- Cartoon logo: a doodle mascot (two listeners sharing earbuds, the cable making a heart) and a multicolour hand-lettered wordmark. It replaced a first, minimal "s" mark the same day. The artwork lives as data in `apps/web/lib/brand.ts`. Used in the header and on the DNA and wrapped posters. It also covers the favicon (svg and ico), Apple icon, PWA manifest icons and a social preview image, all generated from the masters by `brand:icons`. See [BRAND.md](BRAND.md).
 - Checked in the browser: day, midnight and mobile headers, the DNA poster and the served icon routes.
 
 ## Known issues

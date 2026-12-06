@@ -158,10 +158,10 @@ export function drawPoster(canvas: HTMLCanvasElement, dna: DnaResponse, w: numbe
   ctx.fillRect(0, 0, w, h);
   const s = w / 1080;
   const pad = 80 * s;
-  drawLockup(ctx, pad, pad + 30 * s, 42 * s, font);
+  drawLockup(ctx, pad, pad + 30 * s, 42 * s);
   ctx.fillStyle = "#666";
   ctx.font = `${26 * s}px ${font}`;
-  ctx.fillText("my music dna", pad, pad + 74 * s);
+  ctx.fillText("my music dna", pad, pad + 100 * s);
 
   const entries = Object.entries(dna.genres).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const max = entries[0]?.[1] ?? 1;

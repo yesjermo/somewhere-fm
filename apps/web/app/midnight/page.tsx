@@ -154,7 +154,7 @@ export default function Midnight() {
       <h1 className="sr-only">midnight radio</h1>
       <NetworkCanvas nodes={nodes} links={links} viewerId={mine?.session_id ?? null} selectedId={selected} onSelect={onSelect} theme="midnight" reducedMotion={reduced} label="people listening right now" labelMinRadius={7} />
 
-      <div className="fixed left-4 md:left-6 top-[62px] md:top-[78px] z-20 max-w-[300px] pointer-events-none">
+      <div className="fixed left-4 md:left-6 top-[64px] md:top-[88px] z-20 max-w-[300px] pointer-events-none">
         <p className="meta">midnight radio · right now</p>
         <p className="text-[22px] leading-tight tracking-[-0.03em] mt-1">{liveCount ?? live.data?.count ?? "…"} people are listening</p>
         {live.data && <p className="meta mt-1">{live.data.simulated} of them are simulated sessions from the demo world.</p>}
