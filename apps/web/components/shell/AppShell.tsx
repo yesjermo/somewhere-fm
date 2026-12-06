@@ -12,6 +12,7 @@ const NAV = [
   { href: "/midnight", label: "midnight radio" },
   { href: "/dna", label: "my music dna" },
   { href: "/postcards", label: "postcards" },
+  { href: "/wrapped", label: "wrapped" },
 ];
 
 setTokenGetter(() => useSession.getState().token);
@@ -29,7 +30,7 @@ function Nav() {
   const kind = useSession((s) => s.kind);
   return (
     <>
-      <nav aria-label="primary" className="pointer-events-auto hidden md:flex items-center gap-6 text-[14px] pt-1.5">
+      <nav aria-label="primary" className="pointer-events-auto hidden md:flex items-center gap-4 lg:gap-6 text-[14px] pt-1.5 whitespace-nowrap">
         {NAV.map((n) => {
           const active = path.startsWith(n.href);
           return (
@@ -61,6 +62,7 @@ function MobileNav() {
     { href: "/parallel", label: "parallel" },
     { href: "/midnight", label: "midnight" },
     { href: "/dna", label: "dna" },
+    { href: "/wrapped", label: "wrapped" },
     { href: "/postcards", label: "postcards" },
   ];
   return (

@@ -244,3 +244,56 @@ export interface ExplorerResponse {
 export interface ApiErrorBody {
   error: { code: number; message: string; request_id?: string; fields?: { field: string; message: string }[] };
 }
+
+// ---- wrapped twin finder ----
+export interface WrappedHalf {
+  city?: string;
+  country?: string;
+  age?: number;
+  zodiac?: string;
+  joined?: string; // YYYY or YYYY-MM
+  artists?: string[];
+  genre?: string;
+}
+
+export interface WrappedCardPayload {
+  id: string;
+  user: UserCard;
+  facts: WrappedHalf;
+  clues: WrappedHalf;
+  note: string | null;
+  simulated: boolean;
+  posted: string;
+  public: boolean;
+  year: number;
+}
+
+export interface WrappedMe {
+  card: WrappedCardPayload | null;
+  editable: boolean;
+  suggested: WrappedHalf;
+  year: number;
+}
+
+export interface WrappedDirection {
+  score: number;
+  candidate: boolean;
+  matched: (keyof WrappedHalf)[];
+  mismatched: (keyof WrappedHalf)[];
+  contradicted: boolean;
+  shared_artists: string[];
+}
+
+export interface WrappedMatchItem {
+  card: WrappedCardPayload;
+  kind: "mutual" | "yours" | "theirs";
+  forward: WrappedDirection;
+  backward: WrappedDirection;
+}
+
+export interface WrappedMatches {
+  items: WrappedMatchItem[];
+  has_card: boolean;
+  pool_size: number;
+  simulated_in_pool: number;
+}

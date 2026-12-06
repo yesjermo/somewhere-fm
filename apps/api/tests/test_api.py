@@ -182,3 +182,40 @@ def test_websocket_presence(client):
         ws.send_text('{"type":"ping"}')
         msg = ws.receive_json()
         assert msg["type"] == "count" and msg["listeners"] >= 150
+
+
+def test_wrapped_demo_card_and_board(client):
+    me = client.get("/api/v1/wrapped/me").json()
+    assert me["editable"] is False and me["card"]["user"]["id"] == "demo-you" and me["card"]["simulated"]
+    m = client.get("/api/v1/wrapped/matches").json()
+    kinds = {(i["card"]["user"]["id"], i["kind"]) for i in m["items"]}
+    assert ("demo-mei", "mutual") in kinds
+    assert any(k == "theirs" for _, k in kinds)
+    assert all(i["card"]["user"]["id"] != "demo-you" for i in m["items"])
+    b = client.get("/api/v1/wrapped/board?limit=5").json()
+    assert b["total"] > 100 and len(b["items"]) == 5 and all(i["simulated"] for i in b["items"])
+    tokyo = client.get("/api/v1/wrapped/board?q=tokyo").json()
+    assert tokyo["total"] >= 1 and len(tokyo["items"]) <= tokyo["total"]
+
+
+def test_wrapped_post_match_block_delete(client):
+    a = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Wren", "zodiac": "gemini"}).json()["token"]
+    b = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Ode", "city": "helsinki", "country": "finland", "age": 25}).json()["token"]
+    assert client.put("/api/v1/wrapped/me", headers=H(a), json={"facts": {}, "clues": {"city": "x"}}).status_code == 422
+    assert client.put("/api/v1/wrapped/me", json={"facts": {}, "clues": {"city": "a", "age": 20}}).status_code == 401
+    ca = {"facts": {"city": "San Francisco", "age": 23, "zodiac": "gemini", "joined": "2019-04"},
+          "clues": {"city": "helsinki", "age": 25, "joined": "2017"}, "note": "lmk"}
+    cb = {"facts": {"city": "Helsinki", "age": 25, "joined": "2017-02"}, "clues": {"city": "SF", "age": 23, "zodiac": "Gemini"}}
+    r = client.put("/api/v1/wrapped/me", headers=H(a), json=ca)
+    assert r.status_code == 200 and r.json()["card"]["note"] == "lmk"
+    assert client.put("/api/v1/wrapped/me", headers=H(b), json=cb).status_code == 200
+    items = client.get("/api/v1/wrapped/matches", headers=H(a)).json()["items"]
+    top = items[0]
+    assert top["kind"] == "mutual" and not top["card"]["simulated"] and top["card"]["user"]["alias"] == "ode"
+    assert set(top["forward"]["matched"]) >= {"city", "age", "joined"}
+    b_id = top["card"]["user"]["id"]
+    client.post("/api/v1/block", headers=H(a), json={"target_id": b_id})
+    assert all(i["card"]["user"]["id"] != b_id for i in client.get("/api/v1/wrapped/matches", headers=H(a)).json()["items"])
+    assert all(i["user"]["id"] != b_id for i in client.get("/api/v1/wrapped/board?q=helsinki&limit=60", headers=H(a)).json()["items"])
+    assert client.delete("/api/v1/wrapped/me", headers=H(a)).status_code == 204
+    assert client.get("/api/v1/wrapped/me", headers=H(a)).json()["card"] is None

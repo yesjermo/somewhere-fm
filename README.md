@@ -9,6 +9,8 @@ Two features carry the product:
 - **Parallel Lives** pairs you with a daily stranger whose listening history runs alongside yours. You get a side-by-side timeline, the rare artists you share, and the months you found the same music.
 - **Midnight Radio** shows who is listening right now. Check in with what's playing and see live listeners near your mood.
 
+There's also a **wrapped twin finder**. Type in what your year-end twin card said, plus what it would say about you. It checks every posted card in both directions, because twin cards don't always point back.
+
 Everything else supports those two: Music DNA (fingerprint, listening clock, evolution, posters), postcards, campus circles, the archive, and an explorer that shows the maths.
 
 > **Status: local prototype.** Every person in the network is synthetic. Music provider sign-in, campus verification and contact exchange are not built. See [docs/PROGRESS.md](docs/PROGRESS.md) for what works and what doesn't.

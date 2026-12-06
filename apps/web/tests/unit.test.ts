@@ -3,6 +3,7 @@ import { REVEAL_MESSAGES } from "@/components/matching/MatchReveal";
 import { preferredDistance } from "@/lib/network/engine";
 import { hash01, hourLabel, label, monthShort, pct, place } from "@/lib/format";
 import { parseOcrLines } from "@/lib/ocr";
+import { describe as describeHalf, joinedLabel } from "@/components/wrapped/parts";
 
 describe("preferredDistance", () => {
   it("maps similarity 1 to d_min and 0 to d_max", () => {
@@ -71,5 +72,18 @@ describe("match reveal copy", () => {
   it("starts with the searching message and ends with the tagline", () => {
     expect(REVEAL_MESSAGES[0]).toBe("looking for someone like you...");
     expect(REVEAL_MESSAGES.at(-1)).toBe("someone, somewhere, listens like you.");
+  });
+});
+
+describe("wrapped card text", () => {
+  it("formats joined dates", () => {
+    expect(joinedLabel("2018-10")).toBe("oct 2018");
+    expect(joinedLabel("2018")).toBe("2018");
+    expect(joinedLabel(undefined)).toBeNull();
+  });
+  it("describes a card half, preferring city over country", () => {
+    expect(describeHalf({ city: "helsinki", country: "finland", age: 24, zodiac: "gemini", joined: "2019-03", artists: ["a", "b"] })).toBe("helsinki · 24 · gemini · joined mar 2019 · a, b");
+    expect(describeHalf({ country: "finland" }, false)).toBe("finland");
+    expect(describeHalf({})).toBe("nothing yet");
   });
 });

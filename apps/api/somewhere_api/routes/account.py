@@ -132,7 +132,7 @@ def delete_me(user: t.User = Depends(require_user), db: Session = Depends(get_db
     uid = user.id
     for model, col in ((t.Postcard, t.Postcard.sender_id), (t.Postcard, t.Postcard.recipient_id), (t.FeedbackEvent, t.FeedbackEvent.user_id),
                        (t.Recommendation, t.Recommendation.viewer_id), (t.FeatureSnapshot, t.FeatureSnapshot.user_id),
-                       (t.ListeningSession, t.ListeningSession.user_id)):
+                       (t.ListeningSession, t.ListeningSession.user_id), (t.WrappedCard, t.WrappedCard.user_id)):
         db.execute(delete(model).where(col == uid))
     db.execute(delete(t.Connection).where(or_(t.Connection.user_a == uid, t.Connection.user_b == uid)))
     db.execute(delete(t.Block).where(or_(t.Block.blocker_id == uid, t.Block.blocked_id == uid)))
@@ -157,6 +157,7 @@ def export_me(user: t.User = Depends(require_user), db: Session = Depends(get_db
         "postcards_sent": rows(t.Postcard, t.Postcard.sender_id),
         "postcards_received": rows(t.Postcard, t.Postcard.recipient_id),
         "feedback": rows(t.FeedbackEvent, t.FeedbackEvent.user_id),
+        "wrapped_cards": rows(t.WrappedCard, t.WrappedCard.user_id),
         "blocks": rows(t.Block, t.Block.blocker_id),
         "reports_filed": rows(t.Report, t.Report.reporter_id),
         "time_capsules": rows(t.FeatureSnapshot, t.FeatureSnapshot.user_id),
@@ -192,6 +193,7 @@ def cleanup_demo_users(db: Session, older_than_days: int = 7) -> int:
     stale = db.scalars(select(t.User).where(t.User.auth_provider == "demo", t.User.created_at < cutoff)).all()
     for u in stale:
         db.execute(delete(t.Postcard).where(or_(t.Postcard.sender_id == u.id, t.Postcard.recipient_id == u.id)))
+        db.execute(delete(t.WrappedCard).where(t.WrappedCard.user_id == u.id))
         db.delete(u)
     db.commit()
     return len(stale)

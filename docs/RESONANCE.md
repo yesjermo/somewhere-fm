@@ -80,6 +80,23 @@ The connection page shows the observed count, the expected count and *p*. When s
 
 **Discovery coincidences.** Months in which both people first played the same artist.
 
+## Wrapped twin finder
+
+This is separate from listening similarity. A card has **facts** (about the poster) and **clues** (what their twin card said). Both are typed in and normalised: city and country aliases (NYC → new york), lowercase sign, joined as (year, month).
+
+For clues C and facts F, each field present in both gets a similarity s_i and a weight w_i:
+
+| field | similarity | weight |
+| --- | --- | --- |
+| city, country, sign, genre | exact match | 3, 1, 1.5, 1 |
+| age | 1 if equal, 0.6 if one year apart, else 0 | 2 |
+| joined | 1 for the same month, 0.75 when a month is missing, 0.3 for a nearby month, 0 for another year | 2 |
+| artists | shared / min(\|C\|, \|F\|) | 3 |
+
+S(C→F) = Σ w_i s_i / Σ w_i,  E = Σ w_i
+
+A direction counts when E ≥ 4, S ≥ 0.6, and nothing identifying contradicts. That means a different city, sign or join year, or an age more than 2 years off. Both directions are scored: mutual (both count), "could be your twin" (your clues fit their facts) and "looking for someone like you" (their clues fit you). Blocked and non-discoverable users never appear. None of this has been tested against real Wrapped cards.
+
 ## Known limits
 
 - The weights are guesses. Nothing here has been fitted to whether people actually liked their matches.

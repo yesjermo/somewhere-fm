@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from somewhere_api.db import SessionLocal, init_db
 from somewhere_api.middleware.core import install
-from somewhere_api.routes import account, discovery, imports, sessions, social, ws
+from somewhere_api.routes import account, discovery, imports, sessions, social, wrapped, ws
 from somewhere_api.services.engine import service
 from somewhere_api.settings import settings
 
@@ -40,9 +40,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["content-type", "x-device-token", "x-request-id"],
     expose_headers=["x-request-id", "server-timing"],
 )
-for r in (account.router, discovery.router, sessions.router, social.router, imports.router, ws.router):
+for r in (account.router, discovery.router, sessions.router, social.router, imports.router, wrapped.router, ws.router):
     app.include_router(r)

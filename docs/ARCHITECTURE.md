@@ -27,6 +27,7 @@ The three layers stay independent:
 | `ranking/scoring.py` | Masked weighted score with coverage, reciprocal harmonic mean, MMR |
 | `engine.py` | `Resonance` facade: recommend, explain, timeline, coincidences, path, DNA |
 | `live.py` | Midnight session matching |
+| `wrapped.py` | Wrapped twin finder: normalise typed card fields, score clues against facts in both directions |
 | `synthetic.py` | Deterministic synthetic world (seed 20261201) with planted twins, a rare trio and cold-start users |
 | `config.py` + `config/weights.v1.json` | Versioned weights and parameters |
 
@@ -45,12 +46,13 @@ Recommendation runs in four stages:
   - `sessions` is Midnight.
   - `social` covers postcards, save, archive, feedback, block and report.
   - `imports` handles CSV/JSON import.
+  - `wrapped` covers the wrapped twin card (`/wrapped/me`), its matches and the board.
   - `ws` serves presence, discovery and notifications.
-- `services/` holds `engine.py` (singleton engine and synthetic world loading), `imports.py` (parse and preview) and `presence.py` (memory or Redis).
+- `services/` holds `engine.py` (singleton engine and synthetic world loading), `imports.py` (parse and preview) `presence.py` (memory or Redis) and `wrapped.py` (simulated wrapped cards, built in memory with seed 2026 and never stored).
 - `middleware/core.py` does request IDs, rate limiting and security headers.
 - Auth is an opaque bearer token per local account. There are no passwords, because there is no real sign-in yet.
-- `models/tables.py` defines users, profiles, artists, genres, artist_genres, tracks, listening_events, user_preferences, feature_snapshots, user_embeddings, recommendations, match_explanations, listening_sessions, connections, postcards, feedback_events, blocks, reports, consents, imports and model_versions.
-- Migrations live in `migrations/versions`. The pgvector column is created only when the extension is available. Both directions were verified on Postgres 16 and SQLite.
+- `models/tables.py` defines users, profiles, artists, genres, artist_genres, tracks, listening_events, user_preferences, feature_snapshots, user_embeddings, recommendations, match_explanations, listening_sessions, connections, postcards, feedback_events, blocks, reports, consents, imports, model_versions and wrapped_cards (one per user per year).
+- Migrations live in `migrations/versions` (initial schema, then wrapped cards). The pgvector column is created only when the extension is available. Both directions were verified on Postgres 16 and SQLite.
 
 The synthetic world is loaded from `datasets/synthetic/out` when the API starts. Accounts created in the app are stored in the database and added to the engine at runtime. Demo accounts older than a week are cleared when the server restarts.
 

@@ -2,16 +2,16 @@
 
 This is a shared tracker, so any person or agent can pick the work up. Update it when you finish or drop something.
 
-_Last updated 2026-12-05._
+_Last updated 2026-12-06._
 
 ## Where things stand
 
-The full local prototype runs: engine, API, and every page in the web app. Nothing is committed to git yet, and nothing is deployed.
+The full local prototype runs: engine, API, and every page in the web app. It is tracked in a local git repository with no remote, and nothing is deployed.
 
 ### Verified
-- **Python.** 45 tests pass (`uv run pytest -q packages/resonance/tests apps/api/tests`).
-- **Web unit tests.** 11 vitest tests pass.
-- **Web end to end.** 8 Playwright tests pass: 4 specs on desktop and on Pixel 7, against the dev servers.
+- **Python.** 53 tests pass (`uv run pytest -q packages/resonance/tests apps/api/tests`).
+- **Web unit tests.** 13 vitest tests pass.
+- **Web end to end.** 10 Playwright tests pass: 5 specs on desktop and on Pixel 7, against the dev servers.
 - **Static checks.** `tsc --noEmit` and ESLint are clean.
 - **Browser checks, desktop and mobile:**
   - network selection and pulse
@@ -29,6 +29,12 @@ The full local prototype runs: engine, API, and every page in the web app. Nothi
 - `docker compose up`, because Docker wasn't installed.
 - The CI workflow hasn't run on GitHub; there is no remote yet.
 - Redis presence. Only the in-memory store has been exercised.
+
+### Wrapped twin finder (2026-12-06)
+- Engine `resonance/wrapped.py`, table `wrapped_cards` with migration `9b56721868a0` (up and down checked on SQLite), routes under `/api/v1/wrapped`, page `/wrapped`, and nav entries on desktop and mobile.
+- The board starts with 156 simulated cards: reciprocal, one-way, and twins who never posted. The demo listener's card points at mei, and mei's points back.
+- Tests: 6 engine and 2 API tests, 2 unit tests, and 1 e2e spec on desktop and mobile. Posting, matching and the poster were checked in the browser at desktop and 375px width.
+- Not done: reading the card from a screenshot, and any check against real Wrapped cards.
 
 ## Known issues
 - No method recovers the rare trio (recall@10 = 0).

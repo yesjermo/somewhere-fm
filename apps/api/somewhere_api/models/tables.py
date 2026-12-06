@@ -248,6 +248,21 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class WrappedCard(Base, Timestamped):
+    """A "find my wrapped twin" post: what the person's year-end twin card said, plus facts about
+    themselves so their own twin can find them. Everything here is typed in by the person."""
+
+    __tablename__ = "wrapped_cards"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(32), index=True)
+    year: Mapped[int] = mapped_column(Integer)
+    facts: Mapped[dict] = mapped_column(JSON, default=dict)
+    clues: Mapped[dict] = mapped_column(JSON, default=dict)
+    note: Mapped[str | None] = mapped_column(String(200))
+    public: Mapped[bool] = mapped_column(Boolean, default=True)
+    __table_args__ = (UniqueConstraint("user_id", "year", name="uq_wrapped_cards_user_year"),)
+
+
 class Consent(Base):
     __tablename__ = "consents"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

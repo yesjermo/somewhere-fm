@@ -137,3 +137,25 @@ class ExplorerIn(BaseModel):
     horizon_blend: float | None = Field(default=None, ge=0, le=1)
     rank_by: Literal["mutual", "similarity"] = "mutual"
     use_graph: bool = True
+
+
+class WrappedHalfIn(BaseModel):
+    city: str | None = Field(default=None, max_length=64)
+    country: str | None = Field(default=None, max_length=64)
+    age: int | None = Field(default=None, ge=13, le=120)
+    zodiac: str | None = Field(default=None, max_length=16)
+    joined: str | None = Field(default=None, pattern=r"^\d{4}(-(0?[1-9]|1[0-2]))?$")
+    artists: list[str] = Field(default_factory=list, max_length=5)
+    genre: str | None = Field(default=None, max_length=48)
+
+    @field_validator("artists")
+    @classmethod
+    def _artists(cls, v: list[str]) -> list[str]:
+        return [a.strip()[:80] for a in v if a and a.strip()]
+
+
+class WrappedCardIn(BaseModel):
+    facts: WrappedHalfIn
+    clues: WrappedHalfIn
+    note: str | None = Field(default=None, max_length=200)
+    public: bool = True
