@@ -1,5 +1,13 @@
 # Somewhere.fm
 
+[![ci](https://github.com/yesjermo/somewhere-fm/actions/workflows/ci.yml/badge.svg)](https://github.com/yesjermo/somewhere-fm/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-7954EC.svg)](LICENSE)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3FA7E8?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-4CC47A?logo=fastapi&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-222222?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-FF7FAF?logo=react&logoColor=white)
+![Prototype](https://img.shields.io/badge/status-local%20prototype-FF8A4C)
+
 *Someone, somewhere, listens like you.*
 
 Somewhere.fm is a music social discovery app. It finds the people whose listening looks like yours, explains why with plain numbers, and gives you slow, low-pressure ways to say hello. The matching engine is called **Resonance**.
