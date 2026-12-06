@@ -1,6 +1,7 @@
 "use client";
 
 import type { DnaResponse } from "@shared/api";
+import { drawLockup } from "@/lib/brand";
 import { NODE_COLORS, hash01 } from "@/lib/format";
 
 const PALETTE = Object.values(NODE_COLORS);
@@ -157,9 +158,7 @@ export function drawPoster(canvas: HTMLCanvasElement, dna: DnaResponse, w: numbe
   ctx.fillRect(0, 0, w, h);
   const s = w / 1080;
   const pad = 80 * s;
-  ctx.fillStyle = "#222";
-  ctx.font = `500 ${42 * s}px ${font}`;
-  ctx.fillText("somewhere.fm", pad, pad + 30 * s);
+  drawLockup(ctx, pad, pad + 30 * s, 42 * s, font);
   ctx.fillStyle = "#666";
   ctx.font = `${26 * s}px ${font}`;
   ctx.fillText("my music dna", pad, pad + 74 * s);

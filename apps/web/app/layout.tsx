@@ -8,7 +8,9 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const plex = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "somewhere.fm",
+  applicationName: "somewhere.fm",
   description: "someone, somewhere, listens like you. a music-based way to meet strangers whose taste moves like yours.",
 };
 

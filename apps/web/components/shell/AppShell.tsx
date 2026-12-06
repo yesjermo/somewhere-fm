@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Wordmark } from "@/components/brand/Logo";
 import { setTokenGetter } from "@/lib/api";
 import { useSession } from "@/stores/session";
 
@@ -92,8 +93,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="fixed top-0 inset-x-0 z-40 pointer-events-none header-fade">
         <div className="flex items-start justify-between gap-4 px-4 md:px-6 pt-4 pb-6">
           <Link href="/" className="pointer-events-auto leading-tight">
-            <span className="block text-[17px] font-medium tracking-[-0.03em]">somewhere.fm</span>
-            <span className="hidden sm:block meta mt-0.5">someone, somewhere, listens like you.</span>
+            <Wordmark size={17} />
+            <span className="hidden sm:block meta mt-1 pl-[28px] whitespace-nowrap">someone, somewhere, listens like you.</span>
           </Link>
           <Suspense fallback={<div className="h-9" />}>
             <Nav />

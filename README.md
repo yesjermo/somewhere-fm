@@ -26,7 +26,7 @@ packages/shared-types   TypeScript API types
 migrations              Alembic
 scripts                 synthetic world generator
 experiments             benchmark harness and results
-docs                    product, architecture, engine, roadmap, progress
+docs                    product, architecture, engine, roadmap, progress, brand
 infrastructure          Dockerfiles
 ```
 

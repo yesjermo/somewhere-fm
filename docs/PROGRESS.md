@@ -37,6 +37,10 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 - Screenshot reading: `parseWrappedTwin` in `apps/web/lib/ocr.ts` turns tesseract.js text into suggested fields, matched by label ("joined", "top artists", "top genre") or by shape ("27 years old", "March 2017"). Each field is ticked or unticked before it fills the form, and the image stays in the browser. 4 unit tests; checked in the browser with a made-up card drawn on a canvas, where all 7 fields were read correctly.
 - Not done: checking against real Wrapped twin screenshots. The real card layout is unknown, so the parser may miss fields on it.
 
+### Logo (2026-12-06)
+- New mark (an s made of one violet line between two listener dots) and a wordmark whose period is a violet dot. Used in the header and on the DNA and wrapped posters. It also covers the favicon (svg and ico), Apple icon, PWA manifest icons and a social preview image, all generated from the masters by `brand:icons`. See [BRAND.md](BRAND.md).
+- Checked in the browser: day, midnight and mobile headers, the DNA poster and the served icon routes.
+
 ## Known issues
 - No method recovers the rare trio (recall@10 = 0).
 - TF-IDF cosine beats the full Resonance score at hit@1 on planted twins (1.0 against 0.875).

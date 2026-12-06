@@ -6,6 +6,7 @@ import type { WrappedCardPayload, WrappedHalf, WrappedMatchItem } from "@shared/
 import { Compose } from "@/components/postcards/Compose";
 import { Dot, ErrorNote, SimTag } from "@/components/shell/ui";
 import { api } from "@/lib/api";
+import { drawLockup } from "@/lib/brand";
 import { parseWrappedTwin, type TwinCardGuess } from "@/lib/ocr";
 
 export const SIGNS = ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"];
@@ -277,9 +278,7 @@ export function drawWrappedPoster(canvas: HTMLCanvasElement, card: WrappedCardPa
   const pad = 90 * s;
   ctx.fillStyle = "#F8F8F4";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "#222";
-  ctx.font = `500 ${40 * s}px ${font}`;
-  ctx.fillText("somewhere.fm", pad, pad + 30 * s);
+  drawLockup(ctx, pad, pad + 30 * s, 40 * s, font);
   ctx.fillStyle = "#7954EC";
   ctx.font = `500 ${118 * s}px ${font}`;
   ["looking for", "my wrapped", "twin"].forEach((line, i) => ctx.fillText(line, pad, 430 * s + i * 130 * s));

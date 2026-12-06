@@ -238,7 +238,7 @@ html[data-theme="midnight"] .field {
 }
 
 html { --header-bg: var(--bg); }
-html[data-theme="midnight"] { --header-bg: var(--midnight-bg); }
+html[data-theme="midnight"] { --header-bg: var(--midnight-bg); --brand-line: #9b80f2; }
 .header-fade {
   background: linear-gradient(to bottom, var(--header-bg) 0%, var(--header-bg) 72%, transparent 100%);
 }

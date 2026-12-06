@@ -13,6 +13,7 @@
   --node-pink: #ff91bb;
   --node-orange: #ff995c;
   --connection: #7954ec;
+  --brand-line: #7954ec; /* the line in the logo mark; lighter on midnight */
   --midnight-bg: #111218;
   --midnight-text: #f2f2ee;
   --midnight-border: #2a2c38;
