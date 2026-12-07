@@ -11,6 +11,7 @@ Two doodle listeners share a pair of earbuds, and the cable runs down into a hea
 | `packages/design-system/brand/icon.svg` | small-size cut: bigger faces, heavier lines, no note or sparkles, on a paper tile |
 | `packages/design-system/brand/lettering.svg` | the hand-lettered wordmark alone |
 | `packages/design-system/brand/lockup.svg` | mascot + lettering side by side |
+| `packages/design-system/brand/lockup-midnight.svg` | the lockup on dark backgrounds (README dark mode) |
 
 ## Wordmark
 
