@@ -18,7 +18,7 @@ export function ProfileView() {
   const hydrated = useHydrated();
   const token = useSession((s) => s.token);
   const [composing, setComposing] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
   const q = useQuery({ queryKey: ["u", handle, token], queryFn: () => api<ProfilePage>(`/api/v1/u/${encodeURIComponent(handle)}`), enabled: hydrated && !!handle });
 
   if (q.isLoading || !hydrated) return <Page><Loading>opening their page…</Loading></Page>;
@@ -29,11 +29,21 @@ export function ProfileView() {
 
   const share = async () => {
     const url = `${window.location.origin}/u/${u.handle}`;
+    setShareMsg(null);
     if (navigator.share) {
-      try { await navigator.share({ title: `${u.alias} on somewhere.fm`, url }); return; } catch { /* cancelled: fall back to copying */ }
+      try {
+        await navigator.share({ title: `${u.alias} on somewhere.fm`, url });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return; // they closed the share sheet
+      }
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMsg("link copied");
+    } catch {
+      setShareMsg(`couldn't copy. the link is ${url}`);
+    }
   };
 
   return (
@@ -70,13 +80,14 @@ export function ProfileView() {
           )}
 
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn btn-dark" onClick={share}>{copied ? "link copied" : "share this page"}</button>
+            <button type="button" className="btn btn-dark" onClick={share}>share this page</button>
             {!p.self && p.accepts_postcards && (
               <button type="button" className="btn btn-ghost" onClick={() => setComposing((v) => !v)}>{composing ? "close postcard" : "send a postcard"}</button>
             )}
             {!p.self && <Link href={`/connection/${u.id}`} className="btn btn-ghost">compare histories</Link>}
             {p.self && <Link href="/settings" className="btn btn-ghost">edit</Link>}
           </div>
+          {shareMsg && <p className="meta mt-3 break-all" role="status">{shareMsg}</p>}
           {p.private && <p className="meta mt-3">your profile is private, so only you can see this page. turn on discovery in settings to share it.</p>}
         </div>
 

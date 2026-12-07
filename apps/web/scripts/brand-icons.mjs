@@ -1,6 +1,6 @@
 // Writes the logo masters and every raster brand asset from lib/brand.ts (the single source).
 // Run from apps/web:  npm run brand:icons   (Node 22.18+ / 24, which can import .ts directly)
-// Masters: packages/design-system/brand/{mark,mark-midnight,icon,lettering,lockup}.svg
+// Masters: packages/design-system/brand/{mark,mark-midnight,icon,lettering,lockup,lockup-midnight}.svg
 // App:     app/icon.svg, app/favicon.ico, app/apple-icon.png, app/opengraph-image.png,
 //          public/icon-192.png, public/icon-512.png, public/icon-maskable-512.png
 import { writeFile, copyFile } from "node:fs/promises";
@@ -24,6 +24,7 @@ const masters = {
   "icon.svg": svg(256, 256, `<rect width="256" height="256" rx="58" fill="${BRAND.paper}"/>\n  ${partsSvg(MASCOT_SMALL, "day")}`),
   "lettering.svg": svg(lw, LETTER_BOX.height, `<g transform="translate(4 0)">\n  ${letteringSvg("day")}\n  </g>`),
   "lockup.svg": svg(150 + lw * 1.1, 140, `<g transform="translate(0 4) scale(0.5)">${partsSvg(MASCOT, "day")}</g>\n  <g transform="translate(138 18) scale(1.1)">${letteringSvg("day")}</g>`),
+  "lockup-midnight.svg": svg(150 + lw * 1.1, 140, `<g transform="translate(0 4) scale(0.5)">${partsSvg(MASCOT, "midnight")}</g>\n  <g transform="translate(138 18) scale(1.1)">${letteringSvg("midnight")}</g>`),
 };
 for (const [name, body] of Object.entries(masters)) {
   await writeFile(path.join(brand, name), body);

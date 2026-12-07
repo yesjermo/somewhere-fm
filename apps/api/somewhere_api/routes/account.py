@@ -5,7 +5,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from resonance.synthetic import CITIES
@@ -42,15 +43,24 @@ def ensure_handle(user: t.User, db: Session) -> None:
     p = user.profile
     if p is None or p.handle or user.auth_provider == "demo":
         return
-    base = re.sub(r"[^a-z0-9]+", "", (p.alias or "").lower())[:15] or "listener"
+    base = re.sub(r"[^a-z0-9]+", "", (p.alias or "").lower())[:15]
+    if not base or RESERVED_HANDLE.match(f"{base}-0000"):
+        base = "listener"
     for _ in range(20):
         cand = f"{base}-{secrets.randbelow(10000):04d}"
-        if handle_free(cand, db):
-            p.handle = cand
+        if not handle_free(cand, db):
+            continue
+        # only fill an empty handle, so two requests at once can't each pick a different one
+        try:
+            db.execute(update(t.Profile).where(t.Profile.user_id == user.id, t.Profile.handle.is_(None)).values(handle=cand))
             db.commit()
-            if user.id in service.meta:
-                service.meta[user.id]["handle"] = cand
-            return
+        except IntegrityError:  # someone else took it in between
+            db.rollback()
+            continue
+        db.refresh(p)
+        if user.id in service.meta:
+            service.meta[user.id]["handle"] = p.handle
+        return
 
 
 def me_payload(user: t.User, db: Session) -> dict:
@@ -146,7 +156,9 @@ def patch_me(body: ProfilePatch, user: t.User = Depends(require_user), db: Sessi
     if "handle" in data:
         if user.auth_provider == "demo":
             raise HTTPException(status_code=400, detail="demo profiles don't get a public link. create your own profile first.")
-        if data["handle"] is None or not handle_free(data["handle"], db, mine=user.id):
+        if data["handle"] is None:
+            raise HTTPException(status_code=422, detail="a link name is required.")
+        if not handle_free(data["handle"], db, mine=user.id):
             raise HTTPException(status_code=409, detail="that link name is taken. try another.")
     for k, v in data.items():
         setattr(p, k, v.lower() if isinstance(v, str) and k in {"alias", "city", "country", "university"} else v)
