@@ -11,9 +11,16 @@
   <meta property="og:url" content="https://yesjermo.github.io/somewhere-fm/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- crayon edge: a little noise displacement for drawn shapes (never applied to screenshots) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="crayon"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </svg>
   <header class="top">
     <a href="./" class="brand"><img src="img/lockup.svg" alt="somewhere.fm" width="230" height="58"></a>
     <nav>
@@ -28,7 +35,7 @@
     <section class="hero">
       <div>
         <p class="meta">music social discovery · local prototype</p>
-        <h1>someone, somewhere, <span class="hand">listens like you.</span></h1>
+        <h1>someone, somewhere, <span class="hand"><span class="c-violet">listens</span> <span class="c-green">like</span> <span class="c-pink">you.</span><svg class="scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16 C 60 6, 120 20, 180 10 S 270 8, 296 14" /></svg></span></h1>
         <p class="lede">somewhere.fm finds the people whose listening looks like yours, tells you why in plain numbers, and gives you slow, low-pressure ways to say hello. The matching engine is called <strong>Resonance</strong>.</p>
         <div class="actions">
           <a class="btn" href="https://github.com/yesjermo/somewhere-fm">view the code</a>
@@ -37,13 +44,16 @@
         <p class="note">Every person in the demo network is simulated. Nothing here plays, downloads or streams audio.</p>
       </div>
       <figure class="phones">
+        <svg class="doodle d1" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v32M4 20h32"/></svg>
+        <svg class="doodle d2" viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8v20M14 8l16-4v18"/><circle cx="10" cy="29" r="5"/><circle cx="26" cy="23" r="5"/></svg>
+        <svg class="doodle d3" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C8 24 4 16 10 10c4-4 10-2 10 4 0-6 6-8 10-4 6 6 2 14-10 24z"/></svg>
         <img src="img/phone-network.webp" alt="The listener network on a phone" width="390" height="844">
         <img src="img/phone-wrapped.webp" alt="The wrapped twin finder on a phone" width="390" height="844">
       </figure>
     </section>
 
     <section class="shot wide">
-      <img src="img/network.webp" alt="The home screen: a network of listeners, with lines showing resonance between them" width="1280" height="800" loading="lazy">
+      <div class="frame"><img src="img/network.webp" alt="The home screen: a network of listeners, with lines showing resonance between them" width="1280" height="800" loading="lazy"></div>
       <p class="caption"><strong>the network.</strong> Every circle is a listener and every line is resonance. Tap someone to see why the two of you landed close together. Closeness tracks taste over time, not just this week.</p>
     </section>
 
@@ -54,7 +64,7 @@
           <h2>people who grew up on the same songs, somewhere else.</h2>
           <p>Each day you meet one stranger whose listening history runs alongside yours. You see a side-by-side timeline, the rare artists you share, and the months you both found the same music. Every match card says which signals carried it.</p>
         </div>
-        <img src="img/parallel.webp" alt="Parallel Lives: today's stranger with a resonance score and the reasons for it" width="1280" height="800" loading="lazy">
+        <div class="frame"><img src="img/parallel.webp" alt="Parallel Lives: today's stranger with a resonance score and the reasons for it" width="1280" height="800" loading="lazy"></div>
       </article>
 
       <article class="feature flip">
@@ -63,7 +73,7 @@
           <h2>who else is up, listening right now.</h2>
           <p>Check in with what's playing and how it feels, and see live listeners near your mood. Sessions disappear three minutes after your last heartbeat. Nothing plays here; you just tell it the song.</p>
         </div>
-        <img src="img/midnight.webp" alt="Midnight Radio: a dark map of live listeners with a check-in panel" width="1280" height="800" loading="lazy">
+        <div class="frame"><img src="img/midnight.webp" alt="Midnight Radio: a dark map of live listeners with a check-in panel" width="1280" height="800" loading="lazy"></div>
       </article>
 
       <article class="feature">
@@ -72,7 +82,7 @@
           <h2>find the twin your year-end card promised.</h2>
           <p>Type in what your twin card said, plus what it would say about you, or let the app read a screenshot in your browser. Cards are checked in both directions, because a twin card doesn't always point back. You get a searchable board and a story poster to share.</p>
         </div>
-        <img src="img/wrapped.webp" alt="The wrapped twin finder: your card, who it could be, and the board" width="1280" height="800" loading="lazy">
+        <div class="frame"><img src="img/wrapped.webp" alt="The wrapped twin finder: your card, who it could be, and the board" width="1280" height="800" loading="lazy"></div>
       </article>
 
       <article class="feature flip">
@@ -81,7 +91,7 @@
           <h2>your listening, drawn.</h2>
           <p>A genre fingerprint, a 24-hour listening clock, how your taste changed over the years, and an artist constellation, all exportable as posters. The label is a playful read of your numbers, not a personality test.</p>
         </div>
-        <img src="img/dna.webp" alt="Music DNA: a petal fingerprint of genres" width="1280" height="800" loading="lazy">
+        <div class="frame"><img src="img/dna.webp" alt="Music DNA: a petal fingerprint of genres" width="1280" height="800" loading="lazy"></div>
       </article>
     </section>
 
