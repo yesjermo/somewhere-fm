@@ -31,7 +31,7 @@ function Nav() {
   const kind = useSession((s) => s.kind);
   return (
     <>
-      <nav aria-label="primary" className="pointer-events-auto hidden md:flex items-center gap-4 lg:gap-6 text-[14px] pt-1.5 whitespace-nowrap">
+      <nav aria-label="primary" className="pointer-events-auto hidden md:flex items-center gap-4 xl:gap-6 text-[14px] pt-1.5 whitespace-nowrap">
         {NAV.map((n) => {
           const active = path.startsWith(n.href);
           return (
@@ -43,12 +43,20 @@ function Nav() {
         })}
       </nav>
       <div className="pointer-events-auto flex items-center gap-2 md:gap-4 text-[14px]">
-        <Link href="/profile" className="hidden md:inline muted hover:opacity-100">profile</Link>
+        {kind === "member" ? (
+          <Link href="/profile" className="hidden md:inline muted hover:opacity-100">profile</Link>
+        ) : (
+          <Link href="/connect/spotify" className="hidden md:inline hover:opacity-70 underline underline-offset-4">sign in</Link>
+        )}
         <Link href="/settings" className="hidden md:inline muted hover:opacity-100">settings</Link>
         {kind === "member" ? (
           <Link href="/parallel" className="btn btn-ghost">my matches</Link>
         ) : (
-          <Link href="/onboarding" className="btn btn-dark">find my twin</Link>
+          <>
+            {/* wrapped: .btn sets display itself, so md:hidden on the link wouldn't win */}
+            <span className="md:hidden"><Link href="/connect/spotify" className="btn btn-ghost">sign in</Link></span>
+            <Link href="/onboarding" className="btn btn-dark"><span className="sm:hidden">join</span><span className="hidden sm:inline">find my twin</span></Link>
+          </>
         )}
       </div>
     </>
