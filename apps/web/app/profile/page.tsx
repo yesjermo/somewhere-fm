@@ -145,7 +145,7 @@ function Profile() {
   const setMe = useSession((s) => s.setMe);
   const me = useQuery({ queryKey: ["me", token], queryFn: async () => { const m = await api<Me>("/api/v1/me"); setMe(m); return m; } });
   const caps = useQuery({ queryKey: ["capsules", token], queryFn: () => api<{ capsules: Capsule[] }>("/api/v1/dna/capsules") });
-  const providers = ["spotify", "apple music", "last.fm", "youtube music"];
+  const providers = ["apple music", "last.fm", "youtube music"];
   if (me.isLoading) return <Loading />;
   if (me.error) return <ErrorNote error={me.error} />;
   const m = me.data!;
@@ -171,8 +171,8 @@ function Profile() {
 
       <section className="paper p-5">
         <h2 className="text-[18px] font-medium">connect a music service</h2>
-        <p className="muted text-[14px] mt-1">not connected yet. these need developer credentials and review from each service; until then, use a file export above.</p>
-        <div className="mt-3 flex flex-wrap gap-2">{providers.map((x) => <button key={x} className="chip" disabled aria-disabled="true" title="not available yet">{x} · coming later</button>)}</div>
+        <p className="muted text-[14px] mt-1">spotify reads your top artists and recent plays once. the others need developer credentials and review from each service; until then, use a file export above.</p>
+        <div className="mt-3 flex flex-wrap gap-2"><Link href="/connect/spotify" className="chip" style={{ background: "#1ed760", color: "#121212" }}>spotify · connect</Link>{providers.map((x) => <button key={x} className="chip" disabled aria-disabled="true" title="not available yet">{x} · coming later</button>)}</div>
       </section>
 
       <section className="paper p-5">

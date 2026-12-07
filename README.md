@@ -24,7 +24,7 @@ There's also a **wrapped twin finder**. Type in what your year-end twin card sai
 
 Everything else supports those two: Music DNA (fingerprint, listening clock, evolution, posters), postcards, campus circles, the archive, and an explorer that shows the maths.
 
-> **Status: local prototype.** Every person in the network is synthetic. Music provider sign-in, campus verification and contact exchange are not built. See [docs/PROGRESS.md](docs/PROGRESS.md) for what works and what doesn't.
+> **Status: prototype.** Every person in the demo network is synthetic. **Sign in with Spotify** works once the server has Spotify app credentials ([docs/DEPLOY.md](docs/DEPLOY.md)). Other music services, campus verification and contact exchange are not built. See [docs/PROGRESS.md](docs/PROGRESS.md) for what works and what doesn't.
 
 ## Layout
 
@@ -72,6 +72,10 @@ Open http://localhost:3000. You start out browsing as a prepared demo listener. 
 The API uses SQLite at `apps/api/somewhere.db` unless `DATABASE_URL` is set. For Postgres, install the driver with `uv sync --all-packages --all-extras` and run `uv run alembic upgrade head`. All variables are listed in [.env.example](.env.example).
 
 `docker compose up` describes the full stack (Postgres with pgvector, Redis, API, web), but it hasn't been run yet. Docker wasn't available on the development machine.
+
+## Host it
+
+`render.yaml` deploys the whole app as one free Render web service, built from `infrastructure/app.Dockerfile`. [docs/DEPLOY.md](docs/DEPLOY.md) covers the deploy, the free plan's limits, and setting up Spotify sign-in.
 
 ## Test
 

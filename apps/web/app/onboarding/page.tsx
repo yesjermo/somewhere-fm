@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Me, NodeColor, RecommendationItem } from "@shared/api";
@@ -181,6 +182,11 @@ export default function Onboarding() {
 
   return (
     <main className="mx-auto max-w-xl px-4 md:px-6 pt-24 md:pt-28 pb-16">
+      {step === 0 && (
+        <Link href="/connect/spotify" className="mb-6 flex items-center justify-between rounded-xl border border-black/10 px-4 py-3 text-[14px] hover:bg-black/[.03]">
+          <span>skip the typing: <strong className="font-medium">sign in with spotify</strong></span><span aria-hidden>→</span>
+        </Link>
+      )}
       <p className="meta">step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
       <div className="mt-2 flex gap-1" aria-hidden>
         {STEPS.map((s, i) => (

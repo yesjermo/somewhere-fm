@@ -219,3 +219,91 @@ def test_wrapped_post_match_block_delete(client):
     assert all(i["user"]["id"] != b_id for i in client.get("/api/v1/wrapped/board?q=helsinki&limit=60", headers=H(a)).json()["items"])
     assert client.delete("/api/v1/wrapped/me", headers=H(a)).status_code == 204
     assert client.get("/api/v1/wrapped/me", headers=H(a)).json()["card"] is None
+
+
+# ---------------------------------------------------------------- spotify sign-in (fake Spotify)
+
+def _fake_spotify(request):
+    import httpx
+
+    path = request.url.path
+    if path == "/api/token":
+        body = dict(x.split("=", 1) for x in request.content.decode().split("&"))
+        assert body["grant_type"] == "authorization_code" and body["code_verifier"]
+        return httpx.Response(200, json={"access_token": "fake-access"})
+    assert request.headers["authorization"] == "Bearer fake-access"
+    if path == "/v1/me":
+        return httpx.Response(200, json={"id": "listener42", "display_name": "Real Name"})
+    if path == "/v1/me/top/artists":
+        return httpx.Response(200, json={"items": [{"name": "Slowdive"}, {"name": "wave to earth"}, {"name": "An Unknown Band"}]})
+    if path == "/v1/me/top/tracks":
+        return httpx.Response(200, json={"items": [{"name": "When the Sun Hits", "artists": [{"name": "Slowdive"}]}]})
+    if path == "/v1/me/player/recently-played":
+        return httpx.Response(200, json={"items": [
+            {"played_at": "2026-12-01T02:10:00.000Z", "track": {"name": "seasons", "artists": [{"name": "wave to earth"}], "duration_ms": 245000}},
+            {"played_at": "2026-12-01T02:15:00.000Z", "track": {"name": "Alison", "artists": [{"name": "Slowdive"}], "duration_ms": 230000}},
+        ]})
+    return httpx.Response(404)
+
+
+@pytest.fixture
+def spotify_on():
+    import httpx
+
+    from somewhere_api.services import spotify
+    from somewhere_api.settings import settings
+
+    object.__setattr__(settings, "spotify_client_id", "test-client")
+    spotify.transport = httpx.MockTransport(_fake_spotify)
+    yield spotify
+    object.__setattr__(settings, "spotify_client_id", None)
+    spotify.transport = None
+
+
+def _state(url):
+    from urllib.parse import parse_qs, urlparse
+
+    q = parse_qs(urlparse(url).query)
+    assert q["client_id"] == ["test-client"] and q["code_challenge_method"] == ["S256"] and "user-top-read" in q["scope"][0]
+    return q["state"][0]
+
+
+def test_spotify_off_by_default(client):
+    assert client.get("/api/v1/spotify/status").json() == {"configured": False, "connected": False}
+    assert client.post("/api/v1/spotify/start", json={"adult_confirmed": True}).status_code == 503
+
+
+def test_spotify_sign_in_creates_private_profile(client, spotify_on):
+    assert client.post("/api/v1/spotify/start", json={}).status_code == 403  # 18+ attestation first
+    url = client.post("/api/v1/spotify/start", json={"adult_confirmed": True}).json()["url"]
+    r = client.get("/api/v1/spotify/callback", params={"code": "c1", "state": _state(url)}, follow_redirects=False)
+    assert r.status_code == 303 and "/connect/spotify?code=" in r.headers["location"]
+    code = r.headers["location"].split("code=")[1]
+    body = client.post("/api/v1/spotify/claim", json={"code": code}).json()
+    assert body["new"] and body["user"]["profile"]["discoverable"] is False
+    assert body["user"]["profile"]["alias"] == "listener"  # never the Spotify display name
+    me = client.get("/api/v1/me", headers=H(body["token"])).json()
+    assert {"slowdive", "wave to earth"} <= {a.lower() for a in me["preferences"]["artists"]}
+    assert client.get("/api/v1/spotify/status", headers=H(body["token"])).json()["connected"]
+    assert client.post("/api/v1/spotify/claim", json={"code": code}).status_code == 410  # one use only
+
+    # signing in again finds the same account and doesn't duplicate plays
+    url = client.post("/api/v1/spotify/start", json={"adult_confirmed": True}).json()["url"]
+    r = client.get("/api/v1/spotify/callback", params={"code": "c2", "state": _state(url)}, follow_redirects=False)
+    again = client.post("/api/v1/spotify/claim", json={"code": r.headers["location"].split("code=")[1]}).json()
+    assert again["user"]["id"] == body["user"]["id"]
+    assert client.get("/api/v1/me", headers=H(body["token"])).status_code == 401  # old device signed out
+    imports_ = client.get("/api/v1/imports", headers=H(again["token"])).json()["items"]
+    assert imports_[0]["stats"]["added"] == 0 and imports_[1]["stats"]["added"] == 2
+
+
+def test_spotify_connect_existing_profile_and_bad_state(client, spotify_on):
+    tok = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Mika"}).json()["token"]
+    url = client.post("/api/v1/spotify/start", json={}, headers=H(tok)).json()["url"]  # members are already attested
+    r = client.get("/api/v1/spotify/callback", params={"code": "c3", "state": _state(url)}, follow_redirects=False)
+    # listener42 already belongs to the account from the previous test
+    assert r.headers["location"].endswith("error=taken")
+    r = client.get("/api/v1/spotify/callback", params={"code": "c4", "state": "made-up"}, follow_redirects=False)
+    assert r.headers["location"].endswith("error=expired")
+    r = client.get("/api/v1/spotify/callback", params={"error": "access_denied", "state": "x"}, follow_redirects=False)
+    assert r.headers["location"].endswith("error=denied")

@@ -6,7 +6,8 @@ const STATUS: [string, string][] = [
   ["works", "midnight radio check-in, seven match modes, presence over websockets"],
   ["works", "postcards with limits, accept/decline, block and report; music dna and posters; csv/json import; screenshot reading in the browser"],
   ["simulated", "every other listener you see. the demo world is ~1,100 generated people with fictional and real artist names. it is labelled wherever it appears"],
-  ["not built", "spotify, apple music, last.fm and youtube music connections (need developer credentials); campus email verification; concert-buddy matching; exchanging contact handles"],
+  ["works", "sign in with spotify (top artists, top songs and recent plays, read once; needs the server's spotify app credentials)"],
+  ["not built", "apple music, last.fm and youtube music connections; campus email verification; concert-buddy matching; exchanging contact handles"],
 ];
 
 export default function About() {

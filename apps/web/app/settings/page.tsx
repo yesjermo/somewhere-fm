@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import type { Me, NodeColor } from "@shared/api";
 import { Page, PageTitle } from "@/components/shell/AppShell";
 import { ErrorNote, RequireSession, download } from "@/components/shell/ui";
@@ -127,10 +127,22 @@ function Settings() {
   );
 }
 
+function SpotifyWelcome() {
+  if (useSearchParams().get("welcome") !== "spotify") return null;
+  return (
+    <p className="paper p-4 mb-6 text-[14px]">
+      you&apos;re in, and your spotify taste is imported. you&apos;re private for now: pick a name and city below, then turn on discovery when you want to be found.
+    </p>
+  );
+}
+
 export default function SettingsPage() {
   return (
     <Page>
       <PageTitle eyebrow="settings" title="privacy, motion, data." />
+      <Suspense fallback={null}>
+        <SpotifyWelcome />
+      </Suspense>
       <RequireSession why="settings belong to a profile.">
         <Settings />
       </RequireSession>

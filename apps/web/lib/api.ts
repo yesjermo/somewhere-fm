@@ -42,7 +42,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 }
 
 export function wsUrl(path: string, params: Record<string, string>) {
-  const u = new URL(path, API_URL.replace(/^http/, "ws"));
+  // an empty API_URL means same origin (the single-container deploy)
+  const u = new URL(path, (API_URL || window.location.origin).replace(/^http/, "ws"));
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   return u.toString();
 }

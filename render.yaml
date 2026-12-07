@@ -1,0 +1,18 @@
+# Render blueprint: one free web service running the whole app (see docs/DEPLOY.md).
+# Free instances sleep when idle and wipe their disk on restart, so accounts made there are temporary.
+services:
+  - type: web
+    name: somewhere-fm
+    runtime: docker
+    plan: free
+    dockerfilePath: infrastructure/app.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    buildFilter:
+      ignoredPaths: ["site/**", "docs/**", "*.md", ".github/**"]
+    envVars:
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
