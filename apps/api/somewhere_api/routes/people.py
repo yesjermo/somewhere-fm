@@ -11,7 +11,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from somewhere_api.deps import assert_visible_target, current_user, viewer_id
 from somewhere_api.models import tables as t
-from somewhere_api.routes.discovery import _visible_ids
 from somewhere_api.services.engine import service
 from somewhere_api.views import recommendation_payload, rnd
 
@@ -31,11 +30,17 @@ def profile_page(handle: str, user: t.User | None = Depends(current_user), viewe
         raise HTTPException(status_code=404, detail="listener not found")
     is_self = user is not None and user.id == uid
     if not is_self:
+        if uid == viewer:  # anonymous visitors browse as the demo persona; its page isn't public
+            raise HTTPException(status_code=404, detail="listener not found")
         assert_visible_target(viewer, uid)
     eng = service.engine
     prof = eng.profiles[uid]
+    card = service.card(uid)
+    # a member's university is shown on their public page only if they chose "public"; simulated listeners have no setting
+    if not is_self and service.meta[uid].get("university_visibility", "public") != "public":
+        card["university"] = None
     out: dict = {
-        "user": service.card(uid),
+        "user": card,
         "self": is_self,
         "private": is_self and not user.profile.discoverable,
         "top_artists": _top_artists(uid),
@@ -62,7 +67,7 @@ def nearby(scope: str = Query("city", pattern="^(city|elsewhere|taste)$"), k: in
     eng = service.engine
     city = service.meta.get(viewer, {}).get("city")
     if scope == "city":
-        local = [u for u in _visible_ids() if u != viewer and city and service.meta[u].get("city") == city]
+        local = [u for u in service.visible_ids() if u != viewer and city and service.meta[u].get("city") == city]
         recs = eng.recommend(viewer, k=k, only=local) if local else []
     else:
         # rank by taste first, then keep other cities; scoring every listener directly is too slow for a small host

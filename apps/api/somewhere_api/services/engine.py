@@ -133,6 +133,7 @@ class EngineService:
             "id": uid, "alias": p.alias, "handle": p.handle, "age": p.age if p.show_age else None, "city": p.city, "country": p.country, "region": p.region,
             "university": p.university, "color": p.color, "tz_offset_min": p.tz_offset_min, "simulated": False, "demo": kind == "demo",
             "accepts_postcards": p.accepts_postcards, "bio": p.bio, "illustration": p.illustration, "kind": kind,
+            "university_visibility": (p.visibility or {}).get("university", "matches"),
         }
 
     def register_member(self, user: t.User, pref: t.UserPreference | None, events: list[t.ListeningEvent], rebuild: bool = True) -> None:
@@ -179,6 +180,10 @@ class EngineService:
             raise KeyError(uid)
         # simulated listeners have no stored handle; their id doubles as one
         return {k: m.get(k) for k in ("id", *PUBLIC_FIELDS)} | {"kind": m.get("kind"), "handle": m.get("handle") or uid}
+
+    def visible_ids(self) -> list[str]:
+        e = self.engine
+        return sorted(u for u, el in e.eligibility.items() if el.visible and u in self.meta)
 
     def uid_for_handle(self, handle: str) -> str | None:
         h = handle.lower()

@@ -354,3 +354,20 @@ def test_nearby_scopes(client):
     taste = client.get("/api/v1/nearby", params={"scope": "taste", "k": 5}, headers=H(tok)).json()
     assert len(taste["items"]) == 5 and all(i["user"]["handle"] for i in taste["items"])
     assert client.get("/api/v1/nearby", params={"scope": "nowhere"}).status_code == 422
+
+
+def test_handle_edge_cases_and_university_visibility(client):
+    tok = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Demolition", "university": "usf"}).json()["token"]
+    me = client.get("/api/v1/me", headers=H(tok)).json()
+    handle = me["profile"]["handle"]
+    assert handle.startswith("listener-")  # a reserved alias still gets a link
+    assert client.get("/api/v1/me", headers=H(tok)).json()["profile"]["handle"] == handle  # stable across calls
+    assert client.patch("/api/v1/me", json={"handle": None}, headers=H(tok)).status_code == 422
+
+    # university defaults to "matches", so the public page hides it; the owner still sees it
+    assert client.get(f"/api/v1/u/{handle}").json()["user"]["university"] is None
+    assert client.get(f"/api/v1/u/{handle}", headers=H(tok)).json()["user"]["university"] == "usf"
+    client.patch("/api/v1/me", json={"visibility": {"university": "public"}}, headers=H(tok))
+    assert client.get(f"/api/v1/u/{handle}").json()["user"]["university"] == "usf"
+
+    assert client.get("/api/v1/u/demo-you").status_code == 404  # the demo persona's page isn't public

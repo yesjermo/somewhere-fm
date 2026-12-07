@@ -21,11 +21,6 @@ from somewhere_api.views import recommendation_payload, rnd
 router = APIRouter(prefix="/api/v1", tags=["discovery"])
 
 
-def _visible_ids() -> list[str]:
-    e = service.engine
-    return sorted(u for u, el in e.eligibility.items() if el.visible and u in service.meta)
-
-
 def _node(viewer: str, uid: str, rank: int | None = None) -> dict:
     card = service.card(uid)
     res = service.engine.score_parallel(viewer, uid) if uid != viewer else None
@@ -45,7 +40,7 @@ def network(limit: int = Query(60, ge=10, le=150), seed: int = Query(0, ge=0), v
     e = service.engine
     recs = e.recommend(viewer, k=min(12, limit // 3))
     ids = [r.user_id for r in recs]
-    pool = [u for u in _visible_ids() if u not in ids and u != viewer and not e.is_blocked(viewer, u)]
+    pool = [u for u in service.visible_ids() if u not in ids and u != viewer and not e.is_blocked(viewer, u)]
     rng = random.Random(seed)
     rng.shuffle(pool)
     ids += pool[: max(0, limit - 1 - len(ids))]
@@ -274,14 +269,14 @@ def public_user(target: str, viewer: str = Depends(viewer_id)) -> dict:
 
 @router.get("/campus")
 def campus(user: t.User | None = Depends(current_user), viewer: str = Depends(viewer_id)) -> dict:
-    counts = Counter(service.meta[u]["university"] for u in _visible_ids() if service.meta[u].get("university"))
+    counts = Counter(service.meta[u]["university"] for u in service.visible_ids() if service.meta[u].get("university"))
     mine = service.meta.get(viewer, {}).get("university")
     return {"mine": mine, "verified": False, "universities": [{"name": n, "listeners": c} for n, c in counts.most_common()]}
 
 
 @router.get("/campus/members")
 def campus_members(university: str = Query(..., min_length=2, max_length=128), k: int = Query(12, ge=1, le=40), viewer: str = Depends(viewer_id)) -> dict:
-    members = [u for u in _visible_ids() if (service.meta[u].get("university") or "") == university.lower()]
+    members = [u for u in service.visible_ids() if (service.meta[u].get("university") or "") == university.lower()]
     if not members:
         raise HTTPException(status_code=404, detail="no discoverable listeners at that university yet")
     recs = service.engine.recommend(viewer, k=k, only=members)

@@ -48,6 +48,7 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 - `/u/<handle>` shows a shareable page: top artists and genres, how you compare (for signed-in viewers), their closest listener, and buttons to share or send a postcard. Private, hidden or blocked people return 404; your own private page stays visible to you.
 - Midnight Radio has a "people near you" list with three tabs: your city, other cities, and same taste (`GET /api/v1/nearby`). Each entry opens that person's page.
 - Covered by `test_profile_pages_handles_and_visibility` and `test_nearby_scopes`.
+- Review fixes: aliases starting with a reserved word (demo, admin, …) fall back to `listener-NNNN`; a handle is only ever filled once, so parallel `/me` calls can't disagree; university stays off public pages unless set to "everyone"; the demo persona's page is a 404 (`test_handle_edge_cases_and_university_visibility`).
 
 ### Logo (2026-12-06)
 - Cartoon logo: a doodle mascot (two listeners sharing earbuds, the cable making a heart) and a multicolour hand-lettered wordmark. It replaced a first, minimal "s" mark the same day. The artwork lives as data in `apps/web/lib/brand.ts`. Used in the header and on the DNA and wrapped posters. It also covers the favicon (svg and ico), Apple icon, PWA manifest icons and a social preview image, all generated from the masters by `brand:icons`. See [BRAND.md](BRAND.md).
