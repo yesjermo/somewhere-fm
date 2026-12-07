@@ -130,7 +130,7 @@ class EngineService:
 
     def _meta_from_profile(self, uid: str, p: t.Profile, kind: str) -> dict:
         return {
-            "id": uid, "alias": p.alias, "age": p.age if p.show_age else None, "city": p.city, "country": p.country, "region": p.region,
+            "id": uid, "alias": p.alias, "handle": p.handle, "age": p.age if p.show_age else None, "city": p.city, "country": p.country, "region": p.region,
             "university": p.university, "color": p.color, "tz_offset_min": p.tz_offset_min, "simulated": False, "demo": kind == "demo",
             "accepts_postcards": p.accepts_postcards, "bio": p.bio, "illustration": p.illustration, "kind": kind,
         }
@@ -177,7 +177,15 @@ class EngineService:
         m = self.meta.get(uid)
         if m is None:
             raise KeyError(uid)
-        return {k: m.get(k) for k in ("id", *PUBLIC_FIELDS)} | {"kind": m.get("kind")}
+        # simulated listeners have no stored handle; their id doubles as one
+        return {k: m.get(k) for k in ("id", *PUBLIC_FIELDS)} | {"kind": m.get("kind"), "handle": m.get("handle") or uid}
+
+    def uid_for_handle(self, handle: str) -> str | None:
+        h = handle.lower()
+        if h in self.meta and not self.meta[h].get("handle"):
+            return h
+        # shortcut: linear scan over ~1k listeners; keep a handle index once there are many real accounts
+        return next((uid for uid, m in self.meta.items() if m.get("handle") == h), None)
 
     def local_hour(self, uid: str, at: datetime | None = None) -> int:
         at = at or datetime.now(timezone.utc)

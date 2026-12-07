@@ -307,3 +307,50 @@ def test_spotify_connect_existing_profile_and_bad_state(client, spotify_on):
     assert r.headers["location"].endswith("error=expired")
     r = client.get("/api/v1/spotify/callback", params={"error": "access_denied", "state": "x"}, follow_redirects=False)
     assert r.headers["location"].endswith("error=denied")
+
+
+# ---------------------------------------------------------------- shareable profiles and nearby
+
+def test_profile_pages_handles_and_visibility(client):
+    a = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Rue"}).json()["token"]
+    me = client.get("/api/v1/me", headers=H(a)).json()
+    handle = me["profile"]["handle"]
+    assert handle.startswith("rue-") and len(handle) == 8
+
+    page = client.get(f"/api/v1/u/{handle}").json()  # anyone with the link
+    assert page["user"]["alias"] == "rue" and page["top_artists"] and page["you"] is None
+    assert page["twin"] and page["twin"]["user"]["handle"]
+
+    b = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Ivo"}).json()["token"]
+    seen = client.get(f"/api/v1/u/{handle}", headers=H(b)).json()
+    assert 0 <= seen["you"]["similarity"] <= 1 and seen["you"]["sentences"]
+
+    # handles: rename, taken, reserved, malformed
+    assert client.patch("/api/v1/me", json={"handle": "rue.listens"}, headers=H(a)).json()["profile"]["handle"] == "rue.listens"
+    assert client.get("/api/v1/u/rue.listens").status_code == 200 and client.get(f"/api/v1/u/{handle}").status_code == 404
+    assert client.patch("/api/v1/me", json={"handle": "rue.listens"}, headers=H(b)).status_code == 409
+    assert client.patch("/api/v1/me", json={"handle": "u0005"}, headers=H(b)).status_code == 409
+    assert client.patch("/api/v1/me", json={"handle": "No Spaces!"}, headers=H(b)).status_code == 422
+
+    # blocking hides the page; going private hides it from everyone but you
+    a_id = client.get("/api/v1/me", headers=H(a)).json()["id"]
+    client.post("/api/v1/block", json={"target_id": a_id}, headers=H(b))
+    assert client.get("/api/v1/u/rue.listens", headers=H(b)).status_code == 404
+    client.patch("/api/v1/me", json={"discoverable": False}, headers=H(a))
+    assert client.get("/api/v1/u/rue.listens").status_code == 404
+    assert client.get("/api/v1/u/rue.listens", headers=H(a)).json()["self"] is True
+
+    # simulated listeners use their id as a handle
+    other = next(n for n in client.get("/api/v1/network?limit=12").json()["nodes"] if not n["is_viewer"])
+    assert client.get(f"/api/v1/u/{other['handle']}").json()["user"]["simulated"] is True
+
+
+def test_nearby_scopes(client):
+    tok = client.post("/api/v1/onboarding", json=ONBOARD | {"alias": "Noor"}).json()["token"]
+    city = client.get("/api/v1/nearby", params={"scope": "city"}, headers=H(tok)).json()
+    assert city["city"] == "san francisco" and all(i["user"]["city"] == "san francisco" for i in city["items"])
+    away = client.get("/api/v1/nearby", params={"scope": "elsewhere"}, headers=H(tok)).json()
+    assert away["items"] and all(i["user"]["city"] != "san francisco" for i in away["items"])
+    taste = client.get("/api/v1/nearby", params={"scope": "taste", "k": 5}, headers=H(tok)).json()
+    assert len(taste["items"]) == 5 and all(i["user"]["handle"] for i in taste["items"])
+    assert client.get("/api/v1/nearby", params={"scope": "nowhere"}).status_code == 422

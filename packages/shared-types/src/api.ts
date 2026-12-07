@@ -16,6 +16,8 @@ export interface UserCard {
   bio: string | null;
   illustration: string | null;
   kind: "synthetic" | "member" | "demo" | "gone";
+  /** public link name for /u/<handle>; simulated listeners use their id */
+  handle: string;
 }
 
 export type ComponentKey = "artist" | "rare" | "history" | "habits" | "genre" | "prefs";
@@ -208,6 +210,7 @@ export interface Me {
   kind: "demo" | "member";
   profile: {
     alias: string;
+    handle: string | null;
     age: number | null;
     show_age: boolean;
     city: string | null;
@@ -296,4 +299,22 @@ export interface WrappedMatches {
   has_card: boolean;
   pool_size: number;
   simulated_in_pool: number;
+}
+
+export interface ProfilePage {
+  user: UserCard;
+  self: boolean;
+  private: boolean;
+  top_artists: string[];
+  top_genres: string[];
+  accepts_postcards: boolean;
+  you: { similarity: number; low_confidence: boolean; sentences: string[]; shared_artists: string[] } | null;
+  twin: { user: UserCard; similarity: number } | null;
+}
+
+export type NearbyScope = "city" | "elsewhere" | "taste";
+export interface NearbyResponse {
+  scope: NearbyScope;
+  city: string | null;
+  items: RecommendationItem[];
 }

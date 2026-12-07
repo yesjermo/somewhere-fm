@@ -54,6 +54,8 @@ class Profile(Base, Timestamped):
     __tablename__ = "profiles"
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     alias: Mapped[str] = mapped_column(String(32))
+    # public, shareable name for /u/<handle>; unique, lowercase
+    handle: Mapped[str | None] = mapped_column(String(24), unique=True, index=True)
     age: Mapped[int | None] = mapped_column(Integer)
     show_age: Mapped[bool] = mapped_column(Boolean, default=False)
     city: Mapped[str | None] = mapped_column(String(64))

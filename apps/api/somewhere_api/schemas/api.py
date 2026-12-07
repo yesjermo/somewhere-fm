@@ -59,6 +59,7 @@ class OnboardingIn(BaseModel):
 
 class ProfilePatch(BaseModel):
     alias: str | None = Field(default=None, min_length=1, max_length=24)
+    handle: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_.-]{2,23}$")
     show_age: bool | None = None
     city: str | None = Field(default=None, max_length=64)
     country: str | None = Field(default=None, max_length=64)

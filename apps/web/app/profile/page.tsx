@@ -161,6 +161,9 @@ function Profile() {
         <Link href="/settings" className="btn btn-ghost ml-auto">edit</Link>
       </div>
       {p.bio && <p className="text-[15px]">“{p.bio}”</p>}
+      {p.handle && (
+        <p className="text-[14px]"><span className="meta">your page</span> <Link href={`/u/${p.handle}`} className="link-underline">/u/{p.handle}</Link>{p.discoverable ? " · share it anywhere" : " · private until you turn on discovery"}</p>
+      )}
       <div className="grid sm:grid-cols-2 gap-4 text-[14px]">
         <div className="paper p-4"><p className="meta mb-1">favourite artists</p>{m.preferences.artists.join(", ") || "—"}</div>
         <div className="paper p-4"><p className="meta mb-1">favourite songs</p>{m.preferences.tracks.map((t) => `${t.title} (${t.artist})`).join(", ") || "—"}</div>

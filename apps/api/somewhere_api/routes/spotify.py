@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from somewhere_api.db import get_db
 from somewhere_api.deps import current_user, hash_token, new_token
 from somewhere_api.models import tables as t
-from somewhere_api.routes.account import me_payload
+from somewhere_api.routes.account import ensure_handle, me_payload
 from somewhere_api.services import spotify
 from somewhere_api.services.engine import service
 from somewhere_api.settings import settings
@@ -115,6 +115,7 @@ def callback(code: str | None = None, state: str | None = None, error: str | Non
     db.commit()
     events = list(db.scalars(select(t.ListeningEvent).where(t.ListeningEvent.user_id == user.id)).all())
     service.register_member(user, pref, events)
+    ensure_handle(user, db)
 
     if raw is None:
         return _back(connected="1")

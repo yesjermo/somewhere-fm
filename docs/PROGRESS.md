@@ -43,6 +43,12 @@ The full local prototype runs: engine, API, and every page in the web app. It is
 - Not verified: a real Spotify account signing in. That needs the owner's Spotify app.
 - One-container deploy (`infrastructure/app.Dockerfile`, `start.sh`, `render.yaml`): FastAPI on the public port proxies pages to Next.js. Verified natively with a production web build behind the proxy (pages, API, websocket, Spotify handoff). The Docker image itself hasn't been built, because Docker isn't installed on the development machine.
 
+### Profile pages and people nearby (2026-12-06)
+- Every member gets a link name (`/u/<handle>`), made from their alias plus four digits and editable in settings. Simulated listeners use their id. Migration `c3d1a7e5b912`.
+- `/u/<handle>` shows a shareable page: top artists and genres, how you compare (for signed-in viewers), their closest listener, and buttons to share or send a postcard. Private, hidden or blocked people return 404; your own private page stays visible to you.
+- Midnight Radio has a "people near you" list with three tabs: your city, other cities, and same taste (`GET /api/v1/nearby`). Each entry opens that person's page.
+- Covered by `test_profile_pages_handles_and_visibility` and `test_nearby_scopes`.
+
 ### Logo (2026-12-06)
 - Cartoon logo: a doodle mascot (two listeners sharing earbuds, the cable making a heart) and a multicolour hand-lettered wordmark. It replaced a first, minimal "s" mark the same day. The artwork lives as data in `apps/web/lib/brand.ts`. Used in the header and on the DNA and wrapped posters. It also covers the favicon (svg and ico), Apple icon, PWA manifest icons and a social preview image, all generated from the masters by `brand:icons`. See [BRAND.md](BRAND.md).
 - Checked in the browser: day, midnight and mobile headers, the DNA poster and the served icon routes.

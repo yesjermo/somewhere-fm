@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -25,6 +27,32 @@ def health() -> dict:
     return {"ok": service.loaded, "listeners": len(service.engine.profiles) if service.loaded else 0, "model": service.engine.config.version}
 
 
+RESERVED_HANDLE = re.compile(r"^(u\d+|demo.*|admin.*|me|you|somewhere.*|spotify.*)$")
+
+
+def handle_free(handle: str, db: Session, mine: str | None = None) -> bool:
+    if RESERVED_HANDLE.match(handle) or handle in service.meta:
+        return False
+    owner = db.scalar(select(t.Profile.user_id).where(t.Profile.handle == handle))
+    return owner is None or owner == mine
+
+
+def ensure_handle(user: t.User, db: Session) -> None:
+    """Give a profile a shareable handle the first time it needs one: alias + 4 digits."""
+    p = user.profile
+    if p is None or p.handle or user.auth_provider == "demo":
+        return
+    base = re.sub(r"[^a-z0-9]+", "", (p.alias or "").lower())[:15] or "listener"
+    for _ in range(20):
+        cand = f"{base}-{secrets.randbelow(10000):04d}"
+        if handle_free(cand, db):
+            p.handle = cand
+            db.commit()
+            if user.id in service.meta:
+                service.meta[user.id]["handle"] = cand
+            return
+
+
 def me_payload(user: t.User, db: Session) -> dict:
     p = user.profile
     pref = db.get(t.UserPreference, user.id)
@@ -33,7 +61,7 @@ def me_payload(user: t.User, db: Session) -> dict:
         "id": user.id,
         "kind": "demo" if user.auth_provider == "demo" else "member",
         "profile": {
-            "alias": p.alias, "age": p.age, "show_age": p.show_age, "city": p.city, "country": p.country, "region": p.region,
+            "alias": p.alias, "handle": p.handle, "age": p.age, "show_age": p.show_age, "city": p.city, "country": p.country, "region": p.region,
             "university": p.university, "zodiac": p.zodiac, "color": p.color, "illustration": p.illustration, "bio": p.bio,
             "discoverable": p.discoverable, "accepts_postcards": p.accepts_postcards, "visibility": p.visibility or {},
         },
@@ -97,6 +125,7 @@ def onboarding(body: OnboardingIn, db: Session = Depends(get_db)) -> dict:
     db.add(t.Consent(user_id=user.id, kind="discovery", granted=body.discovery_consent))
     db.commit()
     service.register_member(user, pref, [])
+    ensure_handle(user, db)
     recs = service.engine.recommend(user.id, k=6)
     reveal = [recommendation_payload(user.id, r, explain=i == 0) for i, r in enumerate(recs)]
     return {"token": raw, "user": me_payload(user, db), "reveal": reveal}
@@ -104,6 +133,7 @@ def onboarding(body: OnboardingIn, db: Session = Depends(get_db)) -> dict:
 
 @router.get("/me")
 def get_me(user: t.User = Depends(require_user), db: Session = Depends(get_db)) -> dict:
+    ensure_handle(user, db)  # older accounts predate handles
     return me_payload(user, db)
 
 
@@ -113,6 +143,11 @@ def patch_me(body: ProfilePatch, user: t.User = Depends(require_user), db: Sessi
     data = body.model_dump(exclude_unset=True)
     if user.auth_provider == "demo" and data.get("discoverable"):
         raise HTTPException(status_code=400, detail="demo profiles stay private. create your own to be discoverable.")
+    if "handle" in data:
+        if user.auth_provider == "demo":
+            raise HTTPException(status_code=400, detail="demo profiles don't get a public link. create your own profile first.")
+        if data["handle"] is None or not handle_free(data["handle"], db, mine=user.id):
+            raise HTTPException(status_code=409, detail="that link name is taken. try another.")
     for k, v in data.items():
         setattr(p, k, v.lower() if isinstance(v, str) and k in {"alias", "city", "country", "university"} else v)
     if "discoverable" in data:

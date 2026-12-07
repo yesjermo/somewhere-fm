@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { LivePoint } from "@shared/api";
+import type { LivePoint, NearbyResponse, NearbyScope } from "@shared/api";
 import { NetworkCanvas } from "@/components/network/NetworkCanvas";
 import { Dot, ErrorNote, SimTag } from "@/components/shell/ui";
 import { useEnsureSession, useHydrated, useReducedMotion } from "@/hooks/useSessionTools";
@@ -21,6 +21,43 @@ const MODES = [
   { value: "somewhere_else", label: "somewhere else" },
   { value: "surprise", label: "surprise me" },
 ];
+
+const SCOPES: { value: NearbyScope; label: string }[] = [
+  { value: "city", label: "your city" },
+  { value: "elsewhere", label: "other cities" },
+  { value: "taste", label: "same taste" },
+];
+
+// the closest listeners by taste, near you or anywhere; each one opens their shareable page
+function Nearby({ token }: { token: string | null }) {
+  const [scope, setScope] = useState<NearbyScope>("city");
+  const q = useQuery({ queryKey: ["nearby", scope, token], queryFn: () => api<NearbyResponse>(`/api/v1/nearby?scope=${scope}&k=6`), enabled: !!token });
+  return (
+    <section className="mt-4 pt-3 border-t border-white/10" aria-label="people near you">
+      <p className="meta">people near you{q.data?.city && scope === "city" ? ` · ${q.data.city}` : ""}</p>
+      <div role="tablist" aria-label="nearby scope" className="mt-2 flex flex-wrap gap-1.5">
+        {SCOPES.map((s) => <button key={s.value} type="button" role="tab" aria-selected={scope === s.value} className="chip" onClick={() => setScope(s.value)}>{s.label}</button>)}
+      </div>
+      {!token && <p className="muted text-[14px] mt-2">tune in or <Link href="/onboarding" className="underline">make a profile</Link> to see who listens like you.</p>}
+      <ErrorNote error={q.error} />
+      {q.data && q.data.items.length === 0 && <p className="muted text-[14px] mt-2">{scope === "city" ? "no one else in your city yet. add your city in settings, or look further out." : "no one yet."}</p>}
+      <ul className="mt-2 space-y-1">
+        {q.data?.items.map((r) => (
+          <li key={r.user.id}>
+            <Link href={`/u/${r.user.handle}`} className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5">
+              <Dot color={r.user.color} size={10} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] truncate">{r.user.alias}</span>
+                <span className="block meta truncate">{r.user.city ?? "somewhere"}{r.user.simulated ? " · simulated" : ""}</span>
+              </span>
+              <span className="font-mono text-[12px]">{pct(r.similarity)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 interface Live { points: LivePoint[]; regions: { region: string; listeners: number }[]; count: number; simulated: number }
 
@@ -209,6 +246,7 @@ export default function Midnight() {
             </ul>
           </div>
         )}
+        <Nearby token={token} />
       </aside>
 
       {sel && (

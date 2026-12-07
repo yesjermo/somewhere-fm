@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from somewhere_api.db import SessionLocal, init_db
 from somewhere_api.middleware.core import install
-from somewhere_api.routes import account, discovery, imports, sessions, social, spotify, wrapped, ws
+from somewhere_api.routes import account, discovery, imports, people, sessions, social, spotify, wrapped, ws
 from somewhere_api.services.engine import service
 from somewhere_api.settings import settings
 
@@ -44,7 +44,7 @@ app.add_middleware(
     allow_headers=["content-type", "x-device-token", "x-request-id"],
     expose_headers=["x-request-id", "server-timing"],
 )
-for r in (account.router, discovery.router, sessions.router, social.router, imports.router, wrapped.router, spotify.router, ws.router):
+for r in (account.router, discovery.router, people.router, sessions.router, social.router, imports.router, wrapped.router, spotify.router, ws.router):
     app.include_router(r)
 
 if settings.web_upstream:  # single-container deploy: serve the web app through this process (registered last)

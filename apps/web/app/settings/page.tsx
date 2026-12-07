@@ -31,10 +31,12 @@ function Settings() {
   const [err, setErr] = useState<unknown>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [form, setForm] = useState({ alias: "", city: "", country: "", university: "", bio: "" });
+  const [handle, setHandle] = useState("");
 
   useEffect(() => {
     api<Me>("/api/v1/me").then((m) => {
       setMe(m);
+      setHandle(m.profile.handle ?? "");
       setForm({ alias: m.profile.alias, city: m.profile.city ?? "", country: m.profile.country ?? "", university: m.profile.university ?? "", bio: m.profile.bio ?? "" });
     }).catch(setErr);
   }, [setMe]);
@@ -77,6 +79,19 @@ function Settings() {
           ))}
         </div>
       </section>
+
+      {!demo && (
+        <section>
+          <h2 className="meta mb-2">your link</h2>
+          <form className="flex gap-2 items-end" onSubmit={(e) => { e.preventDefault(); patch({ handle: handle.toLowerCase() }, "link saved."); }}>
+            <label className="block text-[14px] flex-1">somewhere.fm/u/
+              <input className="field mt-1" value={handle} minLength={3} maxLength={24} pattern="[a-zA-Z0-9][a-zA-Z0-9_.\-]{2,23}" onChange={(e) => setHandle(e.target.value)} />
+            </label>
+            <button className="btn btn-ghost">save</button>
+          </form>
+          <p className="meta mt-1">3–24 letters, numbers, dots, dashes or underscores. {p.discoverable ? "anyone with the link can see your page." : "your page stays private until you turn on discovery."}</p>
+        </section>
+      )}
 
       <section>
         <h2 className="meta mb-2">profile</h2>
