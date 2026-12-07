@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex items-start justify-between gap-4 px-4 md:px-6 pt-4 pb-6">
           <Link href="/" className="pointer-events-auto leading-tight">
             <Wordmark size={19} />
-            <span className="hidden sm:block meta mt-1 pl-[43px] whitespace-nowrap">someone, somewhere, listens like you.</span>
+            <span className="hidden lg:block meta mt-1 pl-[43px] whitespace-nowrap">someone, somewhere, listens like you.</span>
           </Link>
           <Suspense fallback={<div className="h-9" />}>
             <Nav />
