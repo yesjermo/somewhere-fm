@@ -7,8 +7,11 @@
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-222222?logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-FF7FAF?logo=react&logoColor=white)
 ![Prototype](https://img.shields.io/badge/status-local%20prototype-FF8A4C)
+[![Project page](https://img.shields.io/badge/project%20page-live-B06BEB)](https://yesjermo.github.io/somewhere-fm/)
 
 *Someone, somewhere, listens like you.*
+
+**Project page: https://yesjermo.github.io/somewhere-fm/**
 
 Somewhere.fm is a music social discovery app. It finds the people whose listening looks like yours, explains why with plain numbers, and gives you slow, low-pressure ways to say hello. The matching engine is called **Resonance**.
 

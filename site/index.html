@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>somewhere.fm: someone, somewhere, listens like you</title>
+  <meta name="description" content="A music social discovery prototype. It finds people whose listening looks like yours and explains why in plain numbers.">
+  <meta property="og:title" content="somewhere.fm">
+  <meta property="og:description" content="someone, somewhere, listens like you.">
+  <meta property="og:image" content="https://yesjermo.github.io/somewhere-fm/img/og.png">
+  <meta property="og:url" content="https://yesjermo.github.io/somewhere-fm/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a href="./" class="brand"><img src="img/lockup.svg" alt="somewhere.fm" width="230" height="58"></a>
+    <nav>
+      <a href="#features">features</a>
+      <a href="#how">how it works</a>
+      <a href="#run">run it</a>
+      <a class="pill" href="https://github.com/yesjermo/somewhere-fm">github</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="meta">music social discovery · local prototype</p>
+        <h1>someone, somewhere, <span class="hand">listens like you.</span></h1>
+        <p class="lede">somewhere.fm finds the people whose listening looks like yours, tells you why in plain numbers, and gives you slow, low-pressure ways to say hello. The matching engine is called <strong>Resonance</strong>.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/yesjermo/somewhere-fm">view the code</a>
+          <a class="btn ghost" href="#run">run it locally</a>
+        </div>
+        <p class="note">Every person in the demo network is simulated. Nothing here plays, downloads or streams audio.</p>
+      </div>
+      <figure class="phones">
+        <img src="img/phone-network.webp" alt="The listener network on a phone" width="390" height="844">
+        <img src="img/phone-wrapped.webp" alt="The wrapped twin finder on a phone" width="390" height="844">
+      </figure>
+    </section>
+
+    <section class="shot wide">
+      <img src="img/network.webp" alt="The home screen: a network of listeners, with lines showing resonance between them" width="1280" height="800" loading="lazy">
+      <p class="caption"><strong>the network.</strong> Every circle is a listener and every line is resonance. Tap someone to see why the two of you landed close together. Closeness tracks taste over time, not just this week.</p>
+    </section>
+
+    <section id="features" class="features">
+      <article class="feature">
+        <div class="text">
+          <span class="tag blue">parallel lives</span>
+          <h2>people who grew up on the same songs, somewhere else.</h2>
+          <p>Each day you meet one stranger whose listening history runs alongside yours. You see a side-by-side timeline, the rare artists you share, and the months you both found the same music. Every match card says which signals carried it.</p>
+        </div>
+        <img src="img/parallel.webp" alt="Parallel Lives: today's stranger with a resonance score and the reasons for it" width="1280" height="800" loading="lazy">
+      </article>
+
+      <article class="feature flip">
+        <div class="text">
+          <span class="tag violet">midnight radio</span>
+          <h2>who else is up, listening right now.</h2>
+          <p>Check in with what's playing and how it feels, and see live listeners near your mood. Sessions disappear three minutes after your last heartbeat. Nothing plays here; you just tell it the song.</p>
+        </div>
+        <img src="img/midnight.webp" alt="Midnight Radio: a dark map of live listeners with a check-in panel" width="1280" height="800" loading="lazy">
+      </article>
+
+      <article class="feature">
+        <div class="text">
+          <span class="tag pink">wrapped twin finder</span>
+          <h2>find the twin your year-end card promised.</h2>
+          <p>Type in what your twin card said, plus what it would say about you, or let the app read a screenshot in your browser. Cards are checked in both directions, because a twin card doesn't always point back. You get a searchable board and a story poster to share.</p>
+        </div>
+        <img src="img/wrapped.webp" alt="The wrapped twin finder: your card, who it could be, and the board" width="1280" height="800" loading="lazy">
+      </article>
+
+      <article class="feature flip">
+        <div class="text">
+          <span class="tag green">music dna</span>
+          <h2>your listening, drawn.</h2>
+          <p>A genre fingerprint, a 24-hour listening clock, how your taste changed over the years, and an artist constellation, all exportable as posters. The label is a playful read of your numbers, not a personality test.</p>
+        </div>
+        <img src="img/dna.webp" alt="Music DNA: a petal fingerprint of genres" width="1280" height="800" loading="lazy">
+      </article>
+    </section>
+
+    <section id="how" class="how">
+      <h2>how Resonance works</h2>
+      <div class="cards">
+        <div class="card"><h3>history, not this week</h3><p>Plays are weighted with time decay, so the songs you lived with count more than this week's loop.</p></div>
+        <div class="card"><h3>rare beats popular</h3><p>Sharing an artist almost nobody plays says more than sharing a chart act, so rarity weighting boosts the deep cuts.</p></div>
+        <div class="card"><h3>timing matters</h3><p>Dynamic time warping lines up two taste timelines, catching people who found the same music in the same season.</p></div>
+        <div class="card"><h3>both ways or not at all</h3><p>Scores are reciprocal and re-ranked for variety, and a permutation test flags coincidences that are too good to be chance.</p></div>
+      </div>
+      <p class="more">The formulas, weights and benchmark are in <a href="https://github.com/yesjermo/somewhere-fm/blob/main/docs/RESONANCE.md">docs/RESONANCE.md</a>.</p>
+    </section>
+
+    <section class="honest">
+      <h2>what's real and what isn't</h2>
+      <ul>
+        <li><strong>Works:</strong> the matching engine, API, web app, onboarding, the twin finder and screenshot reading, posters, and tests with CI.</li>
+        <li><strong>Simulated:</strong> every listener in the network. Fixtures never hold real people's data.</li>
+        <li><strong>Not built yet:</strong> Spotify or Last.fm sign-in, campus verification and contact exchange. The app labels them as unavailable.</li>
+        <li><strong>Safety:</strong> 18+ only, reveals are opt-in, blocked users never appear, and hidden users never enter the graph.</li>
+      </ul>
+    </section>
+
+    <section id="run" class="run">
+      <h2>run it locally</h2>
+      <p>You need Python 3.12 with <a href="https://docs.astral.sh/uv/">uv</a> and Node 22.</p>
+<pre><code>git clone https://github.com/yesjermo/somewhere-fm.git
+cd somewhere-fm
+uv sync --all-packages
+uv run python scripts/generate_synthetic.py
+uv run --directory apps/api uvicorn somewhere_api.main:app --port 8000
+
+# in a second terminal
+npm --prefix apps/web install
+npm --prefix apps/web run dev</code></pre>
+      <p>Open <code>http://localhost:3000</code>. You start as a prepared demo listener; press <strong>find my twin</strong> to make your own.</p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="img/mark.svg" alt="" width="56" height="56">
+    <p>somewhere.fm · <a href="https://github.com/yesjermo/somewhere-fm">source on GitHub</a> · MIT license</p>
+  </footer>
+</body>
+</html>
